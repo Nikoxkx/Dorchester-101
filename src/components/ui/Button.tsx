@@ -1,13 +1,13 @@
 'use client';
 
-import { forwardRef } from 'react';
-import { motion, type HTMLMotionProps } from 'framer-motion';
+import { forwardRef, type AriaAttributes } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
-interface ButtonProps {
+interface ButtonProps extends AriaAttributes {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -17,6 +17,7 @@ interface ButtonProps {
   className?: string;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  title?: string;
   onClick?: () => void;
 }
 
@@ -44,12 +45,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     children,
     disabled,
     type = 'button',
+    title,
     onClick,
+    ...ariaProps
   }, ref) => {
     return (
       <motion.button
         ref={ref}
         type={type}
+        title={title}
+        {...ariaProps}
+        aria-busy={isLoading || ariaProps['aria-busy']}
         className={cn(
           'dor101-button inline-flex items-center justify-center gap-2',
           'rounded-lg font-heading font-medium',
@@ -66,6 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading ? (
           <svg
+            aria-hidden="true"
             className="animate-spin h-4 w-4"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"

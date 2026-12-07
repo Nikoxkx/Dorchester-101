@@ -47,6 +47,16 @@ export const SITE_FULL_NAME = 'Dorchester 101';
 export const AUTHOR_NAME = 'Yeisbel';
 export const AUTHOR_URL = 'https://github.com/Nikoxkx';
 
+/**
+ * Operator / legal disclosure details. Read from environment when set so an
+ * individual maintainer or future legal entity does not publish invented
+ * contact details or expose a home address accidentally.
+ */
+export const LEGAL_ENTITY_NAME = (process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME ?? '').trim() || AUTHOR_NAME;
+export const LEGAL_MAILING_ADDRESS = (process.env.NEXT_PUBLIC_MAILING_ADDRESS ?? '').trim();
+export const hasMailingAddress = LEGAL_MAILING_ADDRESS.length > 0;
+export const LEGAL_LAST_UPDATED_ISO = '2026-12-07';
+
 /** Pages that should exist in the sitemap. `noindex` pages are absent by design. */
 export const PUBLIC_ROUTES = [
   '/',
@@ -67,6 +77,8 @@ export const PUBLIC_ROUTES = [
   '/settings',
   '/privacy',
   '/terms',
+  '/cookies',
+  '/refund',
 ] as const;
 
 /** The neighbourhood the whole project is about, for JSON-LD `areaServed`. */

@@ -50,11 +50,13 @@ export function Breadcrumbs({ compact = false }: { compact?: boolean }) {
 
   return (
     <nav aria-label={t('nav.breadcrumbs')} className={cn('min-w-0 flex-1', compact && 'border-t border-[var(--color-border)] px-3 py-1.5')}>
-      <script
-        type="application/ld+json"
-        // Static structural data derived from the route, never user input.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {!compact && (
+        <script
+          type="application/ld+json"
+          // Static structural data derived from the route, never user input.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
       <ol className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] overflow-hidden">
         <li className="shrink-0">
           <Link

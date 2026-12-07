@@ -27,7 +27,7 @@ test('the pop-up fits a small Arabic screen and a decline persists', async ({ pa
   expect(await notice.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 
   const controls = notice.locator('a, button');
-  await expect(controls).toHaveCount(5);
+  await expect(controls).toHaveCount(6);
   for (const control of await controls.all()) {
     await control.scrollIntoViewIfNeeded();
     const box = await control.boundingBox();

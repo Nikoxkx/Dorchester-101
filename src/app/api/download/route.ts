@@ -120,6 +120,21 @@ async function resolve(): Promise<DownloadInfo> {
   }
 }
 
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  'github.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+]);
+
+function isSafeDownloadUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' && ALLOWED_DOWNLOAD_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const get = url.searchParams.get('get');
@@ -127,7 +142,9 @@ export async function GET(request: Request) {
   if (get === 'installer' || get === 'portable') {
     const info = await resolve();
     const asset = get === 'installer' ? info.installer : info.portable;
-    if (!asset) return NextResponse.json({ error: 'No such asset' }, { status: 404 });
+    if (!asset || !isSafeDownloadUrl(asset.url)) {
+      return NextResponse.json({ error: 'No such asset' }, { status: 404 });
+    }
     // A redirect keeps the heavy download on GitHub's CDN while the site stays
     // the single place a resident has to click from.
     return NextResponse.redirect(asset.url, 302);

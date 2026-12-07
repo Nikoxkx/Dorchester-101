@@ -29,8 +29,8 @@ describe('legal pages and FAQ language changes', () => {
       expect(screen.getByRole('heading', { name: t('privacy.title') })).toBeTruthy();
       expect(screen.getByRole('heading', { name: t('privacy.reviewTitle') })).toBeTruthy();
       expect(screen.getByText(t('privacy.reviewBody'))).toBeTruthy();
-      expect(screen.getByText(t('legal.lastUpdated', { date: formatDate(new Date(2026, 9, 31), code, 'long') }))).toBeTruthy();
-      const heading = screen.getByRole('heading', { name: `${formatNumber(2, code)}. ${t('privacy.storage.title')}` });
+      expect(screen.getByText(t('legal.lastUpdated', { date: formatDate(new Date(2026, 11, 7), code, 'long') }))).toBeTruthy();
+      const heading = screen.getByRole('heading', { name: `${formatNumber(3, code)}. ${t('privacy.storage.title')}` });
       const section = heading.closest('section');
       expect(section).toBeTruthy();
       expect(within(section!).getByText(t('privacy.localDraft'))).toBeTruthy();

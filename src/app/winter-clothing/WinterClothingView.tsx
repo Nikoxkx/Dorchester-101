@@ -96,7 +96,7 @@ export default function WinterClothingView() {
             </h2>
             <p className="mt-1 max-w-prose text-sm leading-relaxed text-[var(--color-text-secondary)]">{t('clothing.warmBody')}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href="https://www.boston.gov/cold" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-secondary)] px-4 py-2 font-heading text-sm font-bold text-white">
+              <a href="https://www.boston.gov/cold" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-secondary)] px-4 py-2 font-heading text-sm font-bold text-white">
                 {t('clothing.warmLink')} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a href="tel:211" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-4 py-2 font-heading text-sm font-bold">

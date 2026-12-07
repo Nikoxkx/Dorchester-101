@@ -56,14 +56,16 @@ export function PWAInstaller() {
         ? window.setTimeout(() => setShowBanner(true), 0)
         : undefined;
 
-    window.addEventListener('appinstalled', () => {
+    const handleInstalled = () => {
       setInstalled(true);
       setShowBanner(false);
       setInstallPrompt(null);
-    });
+    };
+    window.addEventListener('appinstalled', handleInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', handleInstalled);
       if (iosTimer !== undefined) window.clearTimeout(iosTimer);
     };
   }, [isIOS]);
@@ -89,6 +91,8 @@ export function PWAInstaller() {
   return (
     <AnimatePresence>
       <motion.div
+        role="region"
+        aria-label={t('pwa.installTitle')}
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 60 }}
@@ -99,14 +103,16 @@ export function PWAInstaller() {
         )}
       >
         <button
+          type="button"
           onClick={handleDismiss}
-          className="absolute top-3 right-3 p-1 rounded-lg hover:bg-[var(--color-bg-tertiary)] transition-colors"
+          aria-label={t('common.close')}
+          className="absolute top-3 right-3 p-1 rounded-lg hover:bg-[var(--color-bg-tertiary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
-          <X className="w-4 h-4 text-[var(--color-text-muted)]" />
+          <X className="w-4 h-4 text-[var(--color-text-muted)]" aria-hidden="true" />
         </button>
 
         <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl bg-[var(--color-accent-primary)]/10">
+          <div className="p-3 rounded-xl bg-[var(--color-accent-primary)]/10" aria-hidden="true">
             <Monitor className="w-6 h-6 text-[var(--color-accent-primary)]" />
           </div>
           <div className="flex-1 min-w-0">
@@ -119,13 +125,14 @@ export function PWAInstaller() {
             <div className="flex items-center gap-2">
               {installPrompt ? (
                 <button
+                  type="button"
                   onClick={handleInstall}
                   className={cn(
                     'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-heading font-medium',
-                    'bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 transition-colors'
+                    'bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]'
                   )}
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4" aria-hidden="true" />
                   {t('pwa.install')}
                 </button>
               ) : isIOS ? (
@@ -138,15 +145,16 @@ export function PWAInstaller() {
               {!isIOS && (
                 <a
                   href="/api/download?get=installer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-heading font-medium border border-[var(--color-border)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-heading font-medium border border-[var(--color-border)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
-                  <Monitor className="w-4 h-4" />
+                  <Monitor className="w-4 h-4" aria-hidden="true" />
                   {t('pwa.windowsExe')}
                 </a>
               )}
               <button
+                type="button"
                 onClick={handleDismiss}
-                className="px-4 py-2 rounded-lg text-sm font-heading text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-heading text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
               >
                 {t('pwa.notNow')}
               </button>

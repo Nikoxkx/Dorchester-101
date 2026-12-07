@@ -63,6 +63,8 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
   '/settings': { title: 'Settings', subtitle: 'Language, theme, accessibility, feeds' },
   '/privacy': { title: 'Privacy', subtitle: 'What is stored and what is not' },
   '/terms': { title: 'Terms of use', subtitle: 'How to read this data' },
+  '/cookies': { title: 'Cookie and local storage policy', subtitle: 'Browser storage keys, caches and analytics choices' },
+  '/refund': { title: 'Refund and no-fees policy', subtitle: 'Free community resource; no payments collected' },
 };
 
 export const PAGE_LABEL_KEYS: Record<string, string> = Object.keys(PAGE_TITLES).reduce(
@@ -260,6 +262,8 @@ const PAGE_COPY: Record<string, { title: TranslationKey; subtitle: TranslationKe
   '/settings': { title: 'settings.title', subtitle: 'settings.description' },
   '/privacy': { title: 'legal.privacyTitle', subtitle: 'search.privacySummary' },
   '/terms': { title: 'legal.termsTitle', subtitle: 'search.termsSummary' },
+  '/cookies': { title: 'cookies.title', subtitle: 'search.cookiesSummary' },
+  '/refund': { title: 'refund.title', subtitle: 'search.refundSummary' },
 };
 
 function localizedEntry(entry: SearchEntry, lang: LanguageCode): SearchEntry {

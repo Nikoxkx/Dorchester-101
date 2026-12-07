@@ -186,6 +186,12 @@ const nextConfig: NextConfig = {
       { source: "/map/", destination: "/map", permanent: true },
       { source: "/news/", destination: "/news", permanent: true },
       { source: "/about/", destination: "/about", permanent: true },
+      { source: "/privacy/", destination: "/privacy", permanent: true },
+      { source: "/terms/", destination: "/terms", permanent: true },
+      { source: "/cookies/", destination: "/cookies", permanent: true },
+      { source: "/cookie-policy", destination: "/cookies", permanent: true },
+      { source: "/refund/", destination: "/refund", permanent: true },
+      { source: "/refund-policy", destination: "/refund", permanent: true },
     ];
   },
 };

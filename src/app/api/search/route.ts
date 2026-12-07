@@ -52,6 +52,8 @@ export async function GET(request: Request) {
       stops: hits.filter((h) => h.kind === 'stop'),
       routes: hits.filter((h) => h.kind === 'route'),
     },
-    { headers: { 'cache-control': 'public, max-age=60, stale-while-revalidate=600' } }
+    // Visitor search terms may include sensitive needs (e.g. eviction, legal aid),
+    // so never store search responses in shared CDN/proxy caches.
+    { headers: { 'cache-control': 'private, max-age=60' } }
   );
 }

@@ -26,6 +26,10 @@ Allow: /tools
 Allow: /directory
 Allow: /weather
 Allow: /winter-clothing
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+Allow: /refund
 Allow: /sitemap.xml
 Allow: /opensearch.xml
 Allow: /robots.txt

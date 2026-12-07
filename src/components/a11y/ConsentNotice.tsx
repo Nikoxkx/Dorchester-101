@@ -99,6 +99,13 @@ export function ConsentNotice() {
               {t('consent.policy')}
             </Link>
             <Link
+              href="/cookies"
+              onClick={defer}
+              className="inline-flex min-h-8 items-center text-[var(--color-accent-primary)] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+            >
+              {t('consent.cookiePolicy')}
+            </Link>
+            <Link
               href="/settings#privacy"
               onClick={defer}
               className="inline-flex min-h-8 items-center text-[var(--color-accent-primary)] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"

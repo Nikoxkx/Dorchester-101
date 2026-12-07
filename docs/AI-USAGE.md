@@ -14,7 +14,7 @@ coding agent working in this repository (Arena.ai Agent Mode, which routes betwe
 several models) and machine translation for the eight non-English locales — did
 much of the typing. I directed the work, decided what shipped, checked every
 listing against the organisation that publishes it, and I am the person answerable
-for what the site says. Optional machine translation for public news excerpts is disabled by default; if an operator enables it, those excerpts are sent to an external provider. Nothing a visitor types is sent to that provider. Search terms are sent to the site’s search API; the layout also includes Vercel Analytics and Speed Insights when enabled by the host.
+for what the site says. Optional machine translation for public news excerpts is disabled by default; if an operator enables it, those excerpts are sent to an external provider. Nothing a visitor types is sent to that provider. Search terms are sent to the site’s search API; optional Vercel Analytics and Speed Insights remain off until a visitor explicitly chooses to allow them.
 
 ## Where AI was used
 
@@ -39,13 +39,17 @@ for what the site says. Optional machine translation for public news excerpts is
 * **No AI processes visitor input.** Search queries go to the site’s search API,
   and Vercel analytics components can process usage and performance data when
   enabled. The draft privacy notice needs owner and legal review against the deployment.
-* **No AI-generated imagery.** Every photograph in `public/img/` is a credited
-  Wikimedia Commons photograph of a real place, with its author, licence and file
-  page recorded in [`public/IMAGE-CREDITS.md`](../public/IMAGE-CREDITS.md). Two
-  photographs that used to appear on the About page (`img/fields-corner-station.jpg`
-  and a top-level `img/codman-square.jpg`) were **removed** precisely because their
-  provenance and licence could not be confirmed; credited Commons photographs took
-  their place. The rule from here on: a file with no verifiable origin does not ship.
+* **No AI-generated imagery.** External photographs in `public/img/` are credited
+  Wikimedia Commons photographs of real places, with author, licence and file
+  page recorded in [`public/IMAGE-CREDITS.md`](../public/IMAGE-CREDITS.md). The
+  default skyline image (`public/img/dor101-skyline.jpg` and derived preview assets)
+  was supplied directly by the project maintainer without an attached photographer
+  name or separate licence notice, as documented in `public/IMAGE-CREDITS.md`.
+  Housing development visuals on `/projects` are hotlinked from named third-party
+  developers/sources and credited inline. Two earlier photographs on the About page
+  (`img/fields-corner-station.jpg` and a top-level `img/codman-square.jpg`) were
+  **removed** because their provenance and licence could not be confirmed; credited
+  Commons photographs took their place.
 * **No invented facts.** Nothing on the site comes from a model's memory. Figures
   are read at request time or build time from the publisher (HUD, Census, MBTA,
   Mass.gov, BHA, Boston Planning Department), and when a source is unreachable the UI says "unavailable"

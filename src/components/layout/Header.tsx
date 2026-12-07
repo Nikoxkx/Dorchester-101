@@ -89,7 +89,9 @@ export function Header() {
           </span>
         </button>
 
-        <Breadcrumbs />
+        <div className="hidden min-w-0 md:block">
+          <Breadcrumbs />
+        </div>
 
         <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
           {!online && (

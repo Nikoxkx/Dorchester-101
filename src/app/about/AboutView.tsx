@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BadgeCheck, Bot, CircleAlert, Gauge, Languages, ShieldCheck } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { OperatorDetailsCard } from '@/components/legal/OperatorDetailsCard';
 import { ReportProblem } from '@/components/a11y/ReportProblem';
 import { DownloadAppCard } from '@/components/pwa/DownloadAppCard';
 import { Badge } from '@/components/ui/Badge';
@@ -373,7 +374,9 @@ export function AboutView({ credits }: { credits: PhotoCredit[] }) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-primary)]/95 p-4">
+        <OperatorDetailsCard id="operator" currentPath="/about" />
+
+        <section id="photo-credits" className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-primary)]/95 p-4">
           <h2 className="font-heading text-base font-bold">{t('about.license')}</h2>
           <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
             {credits.map((credit) => (
@@ -386,7 +389,8 @@ export function AboutView({ credits }: { credits: PhotoCredit[] }) {
                   <a
                     href={credit.commons}
                     target="_blank"
-                    rel="noreferrer noopener"
+                    rel="noopener noreferrer"
+                    aria-label={`${t('about.commonsPage')}: ${credit.file}`}
                     className="mt-0.5 block text-[var(--color-accent-primary)] underline decoration-dotted underline-offset-2"
                   >
                     {t('about.commonsPage')}
@@ -397,9 +401,14 @@ export function AboutView({ credits }: { credits: PhotoCredit[] }) {
           </ul>
           <p className="mt-2.5 text-[11px] leading-snug text-[var(--color-text-muted)]">
             {t('map.dataCredits')} ·{' '}
-            <Link href={REPO_URL} className="underline decoration-dotted underline-offset-2 hover:text-[var(--color-accent-primary)]">
+            <a
+              href={`${REPO_URL}/blob/main/public/IMAGE-CREDITS.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-dotted underline-offset-2 hover:text-[var(--color-accent-primary)]"
+            >
               IMAGE-CREDITS.md
-            </Link>
+            </a>
           </p>
           <p className="mt-2 text-[11px] leading-snug text-[var(--color-text-muted)]" dir="auto">
             {SITE_URL.replace(/^https?:\/\//, '')} · {languageMeta(lang).contentLocale}

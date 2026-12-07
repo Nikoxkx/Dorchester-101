@@ -222,7 +222,7 @@ function AlertCard({ alert, dayTime }: { alert: WeatherAlert; dayTime: (iso: str
       <details className="mt-3">
         <summary className="cursor-pointer font-heading text-sm font-bold text-[var(--color-accent-primary)]">{t('weather.alertDetails')}</summary>
         <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)]" lang="en" dir="auto">{alert.description}</p>
-        <a href={alert.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 font-heading text-sm font-bold text-[var(--color-accent-primary)] hover:underline">
+        <a href={alert.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-heading text-sm font-bold text-[var(--color-accent-primary)] hover:underline">
           weather.gov <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </details>
@@ -449,7 +449,7 @@ function ColdCta() {
         <Link href="/winter-clothing" className="rounded-full bg-[var(--color-accent-primary)] px-4 py-2 font-heading text-sm font-bold text-[var(--color-bg-primary)] transition-transform active:scale-[0.98]">
           {t('weather.noCoatCta')}
         </Link>
-        <a href="https://www.boston.gov/cold" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-4 py-2 font-heading text-sm font-bold">
+        <a href="https://www.boston.gov/cold" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-4 py-2 font-heading text-sm font-bold">
           {t('clothing.warmLink')} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>

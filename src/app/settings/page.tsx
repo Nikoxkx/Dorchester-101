@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -46,6 +46,7 @@ import { TOTAL_KEYS, localeCoverage } from '@/i18n';
 import { useAnnounce } from '@/components/providers/LiveRegion';
 import { NEWS_FEEDS, TRANSIT_FEEDS } from '@/data/feeds';
 import { APP_VERSION } from '@/lib/site';
+import { clearAllLocalSiteData, hasGlobalPrivacyControl } from '@/lib/localData';
 import { RESOURCES, findResource } from '@/data/resources';
 import { cn } from '@/lib/utils';
 import type { TranslationKey } from '@/i18n/en';
@@ -727,17 +728,19 @@ export default function SettingsPage() {
               <div className="ms-auto flex items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-0.5">
                 <button
                   type="button"
+                  disabled={store.fontSize === SIZES[0]}
                   aria-label={`${t('a11y.fontSize')}: ${t('size.small')}`}
                   onClick={() => store.setFontSize(SIZES[Math.max(0, SIZES.indexOf(store.fontSize) - 1)])}
-                  className="rounded-[var(--radius-pill)] p-1.5 hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                  className="rounded-[var(--radius-pill)] p-1.5 hover:bg-[var(--color-bg-tertiary)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
                   <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
+                  disabled={store.fontSize === SIZES[SIZES.length - 1]}
                   aria-label={`${t('a11y.fontSize')}: ${t('size.extraLarge')}`}
                   onClick={() => store.setFontSize(SIZES[Math.min(SIZES.length - 1, SIZES.indexOf(store.fontSize) + 1)])}
-                  className="rounded-[var(--radius-pill)] p-1.5 hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                  className="rounded-[var(--radius-pill)] p-1.5 hover:bg-[var(--color-bg-tertiary)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -988,7 +991,11 @@ export default function SettingsPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-heading text-sm font-semibold">{record.name}</p>
                       <p className="truncate text-xs text-[var(--color-text-muted)]">{record.neighborhood}</p>
-                      <Link href={record.detailHref ?? '/resources'} className="mt-1 inline-flex items-center gap-1 text-xs font-heading text-[var(--color-accent-primary)] hover:underline">
+                      <Link
+                        href={record.detailHref ?? '/resources'}
+                        aria-label={`${t('common.moreInfo')}: ${record.name}`}
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-heading text-[var(--color-accent-primary)] hover:underline"
+                      >
                         {t('common.moreInfo')}
                         <ArrowRight className="w-3 h-3 rtl:rotate-180" aria-hidden="true" />
                       </Link>
@@ -1032,6 +1039,15 @@ export default function SettingsPage() {
             />
           </div>
 
+          <GpcStatusNote />
+
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-heading font-semibold">
+            <Link href="/privacy" className="underline text-[var(--color-accent-primary)]">{t('legal.privacyTitle')}</Link>
+            <Link href="/cookies" className="underline text-[var(--color-accent-primary)]">{t('legal.cookiesTitle')}</Link>
+            <Link href="/terms" className="underline text-[var(--color-accent-primary)]">{t('legal.termsTitle')}</Link>
+            <Link href="/refund" className="underline text-[var(--color-accent-primary)]">{t('legal.refundTitle')}</Link>
+          </div>
+
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <Link
               href="/about"
@@ -1044,12 +1060,13 @@ export default function SettingsPage() {
               label={t('settings.clear')}
               confirmLabel={t('settings.clearConfirm')}
               onConfirm={() => {
-                store.resetAll();
-                usePrivacyStore.getState().choose('unset');
-                flash(t('settings.cleared'));
+                void clearAllLocalSiteData().then(() => {
+                  flash(t('settings.cleared'));
+                });
               }}
             />
           </div>
+          <p className="mt-2 text-xs text-[var(--color-text-muted)]">{t('settings.clearAllNote')}</p>
         </Section>
 
         <p className="pb-2 text-center text-[11px] text-[var(--color-text-muted)]">
@@ -1183,15 +1200,33 @@ function useSpeechAvailability() {
   return { supported, voices };
 }
 
+const subscribeNoop = () => () => {};
+
+function GpcStatusNote() {
+  const { t } = useI18n();
+  const gpc = useSyncExternalStore(subscribeNoop, hasGlobalPrivacyControl, () => false);
+
+  return (
+    <p className="mt-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+      {gpc ? t('settings.gpcActive') : t('settings.gpcInactive')}
+    </p>
+  );
+}
+
 function CustomFeeds({ onFlash }: { onFlash: (message: string) => void }) {
   const { t } = useI18n();
   const store = useAppStore();
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function add() {
     setError(null);
+    if (!consent) {
+      setError(t('settings.feeds.customConsentRequired'));
+      return;
+    }
     let parsed: URL;
     try {
       parsed = new URL(url.trim());
@@ -1220,40 +1255,74 @@ function CustomFeeds({ onFlash }: { onFlash: (message: string) => void }) {
   return (
     <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
       <h3 className="font-heading text-sm font-semibold">{t('settings.addCustom')}</h3>
-      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto]">
-        <div className="grid gap-2 sm:grid-cols-2">
-          <div>
-            <label htmlFor="feed-url" className="sr-only">
-              {t('settings.customFeedUrl')}
-            </label>
-            <input
-              id="feed-url"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              inputMode="url"
-              placeholder="https://example.org/news/rss.xml"
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-2 text-sm"
-            />
+      <p id="feed-url-hint" className="mt-1 text-xs text-[var(--color-text-muted)]">
+        {t('settings.feeds.customPrivacyHint')}{' '}
+        <Link href="/privacy" className="underline text-[var(--color-accent-primary)]">
+          {t('legal.privacyTitle')}
+        </Link>
+      </p>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          add();
+        }}
+        className="mt-2 space-y-2"
+      >
+        <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <label htmlFor="feed-url" className="sr-only">
+                {t('settings.customFeedUrl')}
+              </label>
+              <input
+                id="feed-url"
+                type="url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                inputMode="url"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'feed-url-hint feed-url-error' : 'feed-url-hint'}
+                placeholder="https://example.org/news/rss.xml"
+                className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="feed-label" className="sr-only">
+                {t('settings.customFeedLabel')}
+              </label>
+              <input
+                id="feed-label"
+                type="text"
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                placeholder={t('site.name')}
+                className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              />
+            </div>
           </div>
-          <div>
-            <label htmlFor="feed-label" className="sr-only">
-              {t('settings.customFeedLabel')}
-            </label>
-            <input
-              id="feed-label"
-              value={label}
-              onChange={(event) => setLabel(event.target.value)}
-              placeholder={t('site.name')}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-2 text-sm"
-            />
-          </div>
+          <Button type="submit" variant="primary">
+            {t('settings.customFeedAdd')}
+          </Button>
         </div>
-        <Button variant="primary" onClick={add}>
-          {t('settings.customFeedAdd')}
-        </Button>
-      </div>
+        <label htmlFor="feed-consent" className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
+          <input
+            id="feed-consent"
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => {
+              setConsent(event.target.checked);
+              if (event.target.checked && error === t('settings.feeds.customConsentRequired')) {
+                setError(null);
+              }
+            }}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--color-accent-primary)]"
+          />
+          <span>{t('settings.feeds.customConsent')}</span>
+        </label>
+      </form>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-[var(--color-accent-secondary)]">
+        <p id="feed-url-error" role="alert" className="mt-2 text-xs font-medium text-[var(--color-accent-secondary)]">
           {error}
         </p>
       )}

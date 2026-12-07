@@ -73,7 +73,7 @@ export function BadgeWall() {
                   'flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors',
                   unlockedAt
                     ? 'border-[var(--color-accent-green)]/45 bg-[var(--color-accent-green)]/8'
-                    : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)]/50 opacity-65',
+                    : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)]/75',
                 )}
               >
                 <span

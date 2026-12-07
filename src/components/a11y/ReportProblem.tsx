@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Flag, X } from 'lucide-react';
+import { Flag, Trash2, X } from 'lucide-react';
 import { useI18n } from '@/i18n/hook';
 import { useAnnounce } from '@/components/providers/LiveRegion';
 import { CONTACT_EMAIL, CONTACT_FALLBACK_URL, hasEmailContact } from '@/lib/site';
@@ -13,9 +14,10 @@ import { cn } from '@/lib/utils';
  * Report-a-problem dialog.
  *
  * The honest version of "contact us" without a backend: the message is
- * assembled here, handed to the visitor's own mail client, and kept in this
- * browser until it is sent. Nothing is POSTed to a server we do not run, and the
- * copy says so instead of pretending a form was submitted.
+ * assembled here, handed to the visitor's own mail client or GitHub Issues,
+ * and kept locally in this browser until sent or cleared. Nothing is POSTed
+ * to a server we do not run, and visitors explicitly acknowledge the external
+ * channel & no-sensitive-data notice before opening it.
  */
 const DRAFT_KEY = 'dor101:report-draft';
 
@@ -42,16 +44,57 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
   const [open, setOpen] = useState(false);
   const placeId = useId();
   const detailId = useId();
+  const consentId = useId();
+  const consentErrorId = useId();
+  const titleId = useId();
   const [initialDraft] = useState(() => (typeof window === 'undefined' ? null : readDraft()));
   const [place, setPlace] = useState(initialDraft?.place ?? '');
   const [detail, setDetail] = useState(initialDraft?.detail ?? '');
   const [hadDraft, setHadDraft] = useState(Boolean(initialDraft && (initialDraft.place || initialDraft.detail)));
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
 
+  const closeDialog = useCallback(() => {
+    setOpen(false);
+    setConsentError(false);
+    window.setTimeout(() => triggerRef.current?.focus(), 0);
+  }, []);
+
   useEffect(() => {
-    if (open) window.setTimeout(() => firstField.current?.focus(), 40);
-  }, [open]);
+    if (!open) return;
+    const focusTimer = window.setTimeout(() => firstField.current?.focus(), 40);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDialog();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, closeDialog]);
 
   const body = [
     t('feedback.previewPage', { page: typeof window !== 'undefined' ? window.location.pathname : '' }),
@@ -64,15 +107,24 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
 
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('feedback.subject'))}&body=${encodeURIComponent(body)}`;
 
+  function requireConsent(): boolean {
+    if (consent) {
+      setConsentError(false);
+      return true;
+    }
+    setConsentError(true);
+    announce(t('report.consentRequired'), 'assertive');
+    return false;
+  }
+
   async function copy(text: string) {
+    if (!requireConsent()) return;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       announce(t('common.copied'), 'polite');
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // No clipboard permission (http, or a locked-down browser): selecting the
-      // preview is the fallback rather than failing silently.
       const node = document.querySelector<HTMLPreElement>('[data-report-preview]');
       if (node) window.getSelection()?.selectAllChildren(node);
     }
@@ -95,16 +147,31 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
     }
   }
 
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setPlace('');
+    setDetail('');
+    setHadDraft(false);
+    setConsent(false);
+    setConsentError(false);
+    announce(t('report.draftCleared'), 'polite');
+  }
+
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
           'inline-flex items-center gap-1.5 text-xs font-heading font-medium',
           'text-[var(--color-text-muted)] hover:text-[var(--color-accent-primary)] underline-offset-2',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded-[var(--radius-sm)]',
-          triggerClass
+          triggerClass,
         )}
       >
         <Flag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -122,14 +189,16 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
           >
             <button
               type="button"
+              tabIndex={-1}
               aria-label={t('common.close')}
               className="absolute inset-0 bg-[var(--color-scrim)] cursor-default"
-              onClick={() => setOpen(false)}
+              onClick={closeDialog}
             />
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="report-title"
+              aria-labelledby={titleId}
               initial={{ y: 24, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 12, opacity: 0 }}
@@ -137,12 +206,12 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
               className="relative w-full sm:max-w-lg rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-raised)] p-5 shadow-[var(--shadow-lg)] max-h-[85vh] overflow-y-auto"
             >
               <div className="flex items-start justify-between gap-4">
-                <h2 id="report-title" className="font-display text-lg font-bold">
+                <h2 id={titleId} className="font-display text-lg font-bold">
                   {t('error.reportProblem')}
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={closeDialog}
                   aria-label={t('common.close')}
                   className="rounded-[var(--radius-sm)] p-1.5 hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
@@ -152,7 +221,17 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
 
               <p className="text-sm text-[var(--color-text-muted)] mt-1">{t('feedback.body')}</p>
               {hadDraft && (
-                <p className="mt-2 text-xs text-[var(--color-accent-green)]">{t('feedback.draftSaved')}</p>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                  <p className="text-[var(--color-accent-green)]">{t('feedback.draftSaved')}</p>
+                  <button
+                    type="button"
+                    onClick={clearDraft}
+                    className="inline-flex items-center gap-1 font-heading font-semibold text-[var(--color-accent-secondary)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    {t('report.clearDraft')}
+                  </button>
+                </div>
               )}
 
               <div className="mt-4 space-y-3">
@@ -192,12 +271,53 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
                 </pre>
               </div>
 
+              <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/70 p-3 space-y-2 text-xs">
+                <p className="text-[var(--color-text-secondary)] leading-relaxed">
+                  {t('report.privacyWarning')}{' '}
+                  <Link href="/privacy" onClick={closeDialog} className="underline text-[var(--color-accent-primary)]">
+                    {t('legal.privacyTitle')}
+                  </Link>
+                  {' · '}
+                  <Link href="/terms" onClick={closeDialog} className="underline text-[var(--color-accent-primary)]">
+                    {t('legal.termsTitle')}
+                  </Link>
+                </p>
+                <label htmlFor={consentId} className="flex items-start gap-2 cursor-pointer text-[var(--color-text-primary)]">
+                  <input
+                    id={consentId}
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      if (e.target.checked) setConsentError(false);
+                    }}
+                    aria-invalid={consentError}
+                    aria-describedby={consentError ? consentErrorId : undefined}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--color-accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                  />
+                  <span className="leading-snug">{t('report.consentLabel')}</span>
+                </label>
+                {consentError && (
+                  <p id={consentErrorId} role="alert" className="font-heading font-semibold text-[var(--color-accent-secondary)]">
+                    {t('report.consentRequired')}
+                  </p>
+                )}
+              </div>
+
               <div className="mt-4 flex flex-col sm:flex-row gap-2">
                 {hasEmailContact ? (
-                  <a href={mailto} onClick={saveDraft} className="flex-1">
-                    <Button variant="primary" className="w-full">
-                      {t('feedback.mailto')}
-                    </Button>
+                  <a
+                    href={mailto}
+                    onClick={(e) => {
+                      if (!requireConsent()) {
+                        e.preventDefault();
+                        return;
+                      }
+                      saveDraft();
+                    }}
+                    className="dor101-button flex-1 inline-flex items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent-primary)] px-4 py-2 text-center font-heading text-sm font-medium text-white transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] focus-visible:ring-offset-2"
+                  >
+                    {t('feedback.mailto')}
                   </a>
                 ) : (
                   <p className="flex-1 text-xs text-[var(--color-text-muted)] self-center">{t('feedback.issuesOnly')}</p>
@@ -206,15 +326,21 @@ export function ReportProblem({ triggerClass }: { triggerClass?: string }) {
                   href={CONTACT_FALLBACK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 rounded-[var(--radius-lg)] border border-[var(--color-border)] px-4 py-2 text-center font-heading text-sm font-medium hover:bg-[var(--color-bg-tertiary)]"
+                  onClick={(e) => {
+                    if (!requireConsent()) {
+                      e.preventDefault();
+                      return;
+                    }
+                    saveDraft();
+                  }}
+                  className="flex-1 inline-flex items-center justify-center rounded-[var(--radius-lg)] border border-[var(--color-border)] px-4 py-2 text-center font-heading text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
                   {t('about.openSource')}
                 </a>
-                <Button variant="ghost" onClick={() => copy(body)}>
+                <Button type="button" variant="ghost" onClick={() => copy(body)}>
                   {copied ? t('common.copied') : t('common.copy')}
                 </Button>
               </div>
-
             </motion.div>
           </motion.div>
         )}
