@@ -1,18 +1,24 @@
 'use client';
 
+import type { AriaAttributes, AriaRole } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-interface CardProps {
+interface CardProps extends AriaAttributes {
   children: React.ReactNode;
   className?: string;
   hoverable?: boolean;
   onClick?: () => void;
+  id?: string;
+  role?: AriaRole;
 }
 
-export function Card({ children, className, hoverable = false, onClick }: CardProps) {
+export function Card({ children, className, hoverable = false, onClick, id, role, ...ariaProps }: CardProps) {
   return (
     <motion.div
+      id={id}
+      role={role}
+      {...ariaProps}
       className={cn(
         'dor101-card-surface bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-xl p-4',
         hoverable && 'dor101-card-interactive cursor-pointer hover:shadow-lg transition-shadow duration-200',

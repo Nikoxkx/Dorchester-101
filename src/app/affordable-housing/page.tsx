@@ -112,8 +112,8 @@ export default function AffordableHousingPage() {
 
         <HousingStartHere onLearnMore={() => setActiveTab('learn')} />
 
-        {/* Tab Navigation */}
-        <div className="flex gap-2 border-b border-[var(--color-border)]">
+        {/* View Navigation */}
+        <div role="group" aria-label={t('housing.title')} className="flex gap-2 border-b border-[var(--color-border)]">
           {[
             { id: 'listings', label: t('housing.tabListings'), icon: Search },
             { id: 'learn', label: t('housing.tabLearn'), icon: HelpCircle },
@@ -121,16 +121,18 @@ export default function AffordableHousingPage() {
           ].map(tab => (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={cn(
                 'flex items-center gap-2 px-4 py-3 font-heading font-medium text-sm',
-                'border-b-2 -mb-px transition-colors',
+                'border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',
                 activeTab === tab.id
                   ? 'border-[var(--color-accent-primary)] text-[var(--color-accent-primary)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
               )}
             >
-              <tab.icon className="w-4 h-4" />
+              <tab.icon className="w-4 h-4" aria-hidden="true" />
               {tab.label}
             </button>
           ))}
@@ -158,7 +160,8 @@ export default function AffordableHousingPage() {
                         <a
                           href={source.url}
                           target="_blank"
-                          rel="noreferrer noopener"
+                          rel="noopener noreferrer"
+                          aria-label={`${t('common.openShort')}: ${source.name}`}
                           className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--color-border)] px-2.5 py-1 font-heading text-[11px] font-bold transition-colors hover:border-[var(--color-accent-primary)]"
                         >
                           {t('common.openShort')}

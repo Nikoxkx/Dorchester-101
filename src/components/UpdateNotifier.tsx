@@ -49,10 +49,10 @@ export function UpdateNotifier() {
   return (
     <>
       {updateAvailable && (
-        <Card className="fixed bottom-4 right-4 w-96 border-blue-200 bg-blue-50">
+        <Card role="status" className="fixed bottom-4 right-4 w-96 border-[var(--color-accent-primary)] bg-[var(--color-bg-raised)]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Download className="h-5 w-5 text-blue-600" />
+              <Download className="h-5 w-5 text-[var(--color-accent-primary)]" aria-hidden="true" />
               {t('update.title')}
             </CardTitle>
             <CardDescription>{t('update.downloading')}</CardDescription>
@@ -61,18 +61,19 @@ export function UpdateNotifier() {
       )}
 
       {updateDownloaded && (
-        <Card className="fixed bottom-4 right-4 w-96 border-green-200 bg-green-50">
+        <Card role="status" className="fixed bottom-4 right-4 w-96 border-[var(--color-accent-green)] bg-[var(--color-bg-raised)]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <AlertCircle className="h-5 w-5 text-green-600" />
+              <AlertCircle className="h-5 w-5 text-[var(--color-accent-green)]" aria-hidden="true" />
               {t('update.readyTitle')}
             </CardTitle>
             <CardDescription>{t('update.readyBody')}</CardDescription>
           </CardHeader>
           <CardContent>
             <button
+              type="button"
               onClick={handleRestartAndInstall}
-              className="w-full rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700"
+              className="w-full rounded-lg bg-[var(--color-accent-green)] px-4 py-2 font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             >
               {t('update.restart')}
             </button>

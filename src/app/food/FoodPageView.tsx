@@ -454,6 +454,7 @@ export default function FoodPageView() {
 {isResourceMappable(record) && (
                       <Link
                         href={`/map?place=${record.id}`}
+                        aria-label={`${t("directory.openMap")}: ${record.name}`}
                         className="font-heading font-bold text-[var(--color-accent-primary)] underline decoration-dotted underline-offset-2"
                       >
                         {t("directory.openMap")}
@@ -461,6 +462,7 @@ export default function FoodPageView() {
                       )}
                       <Link
                         href={`/resources?place=${record.id}`}
+                        aria-label={`${t("common.moreInfo")}: ${record.name}`}
                         className="font-heading font-bold text-[var(--color-accent-primary)] underline decoration-dotted underline-offset-2"
                       >
                         {t("common.moreInfo")}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Printer, QrCode, Share2, X } from 'lucide-react';
 import { resourceUrl } from '@/lib/site';
@@ -21,16 +21,35 @@ export function QRPoster({ id, name, address, phone, summary }: QRPosterProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const earn = useBadgeStore((s) => s.earn);
 
   const targetUrl = resourceUrl(id);
   const printableUrl = targetUrl.replace(/^https?:\/\//, '');
 
+  const handleClose = useCallback(() => {
+    setOpen(false);
+    window.setTimeout(() => triggerRef.current?.focus(), 0);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     document.body.classList.add(PRINTING_CLASS);
-    return () => document.body.classList.remove(PRINTING_CLASS);
-  }, [open]);
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.classList.remove(PRINTING_CLASS);
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, handleClose]);
 
   const handleOpen = () => {
     earn('qr-sharer');
@@ -60,9 +79,10 @@ export function QRPoster({ id, name, address, phone, summary }: QRPosterProps) {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleOpen}
-        className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-1 font-heading text-[11px] font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)]"
+        className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-1 font-heading text-[11px] font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
       >
         <QrCode className="h-3 w-3" aria-hidden="true" />
         {t('qr.title')}
@@ -70,24 +90,30 @@ export function QRPoster({ id, name, address, phone, summary }: QRPosterProps) {
 
       {open && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('qr.aria', { name })}
           data-qr-poster-root
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={t('qr.close')}
+            onClick={handleClose}
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs cursor-default"
+          />
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('qr.aria', { name })}
             data-qr-poster-card
             className="relative w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-primary)] p-6 text-[var(--color-text-primary)] shadow-xl"
-            onClick={(event) => event.stopPropagation()}
           >
             <button
+              ref={closeRef}
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={handleClose}
               aria-label={t('qr.close')}
               data-qr-poster-close
-              className="absolute right-4 top-4 rounded-full border border-[var(--color-border)] p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+              className="absolute right-4 top-4 rounded-full border border-[var(--color-border)] p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

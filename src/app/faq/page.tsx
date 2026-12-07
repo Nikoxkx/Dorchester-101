@@ -1,6 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+
+/** Render **bold** inline segments safely as React elements without innerHTML. */
+function renderFormattedAnswer(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return <Fragment key={index}>{part}</Fragment>;
+  });
+}
 import { motion, type Variants } from 'framer-motion';
 import { HelpCircle, Search, Phone, ExternalLink, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -467,33 +477,45 @@ The heating assistance period is November 1 through April 30. Apply at mass.gov/
             <p className="text-sm text-[var(--color-text-muted)]">
               {t('common.results', { count: searchResults.length })} · {t('search.resultsFor', { term: searchQuery })}
             </p>
-            {searchResults.map((faq, idx) => (
+            {searchResults.map((faq, idx) => {
+              const panelId = `faq-search-panel-${idx}`;
+              const isOpen = expandedFAQs.includes(`search-${idx}`);
+              return (
               <Card key={idx} className="overflow-hidden">
                 <button
-                  aria-expanded={expandedFAQs.includes(`search-${idx}`)}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => toggleFAQ(`search-${idx}`)}
-                  className="w-full p-4 text-start flex items-center gap-3"
+                  className="w-full p-4 text-start flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                 >
                   <div className="flex-1">
                     <p className="text-xs text-[var(--color-accent-primary)] mb-1">{faq.category}</p>
                     <h3 className="font-heading font-semibold">{faq.q}</h3>
                   </div>
-                  <ChevronDown className={cn(
-                    'w-5 h-5 transition-transform',
-                    expandedFAQs.includes(`search-${idx}`) && 'rotate-180'
-                  )} />
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'w-5 h-5 transition-transform',
+                      isOpen && 'rotate-180'
+                    )}
+                  />
                 </button>
-                {expandedFAQs.includes(`search-${idx}`) && (
-                  <div className="px-4 pb-4 prose prose-sm max-w-none">
+                {isOpen && (
+                  <div id={panelId} className="px-4 pb-4 prose prose-sm max-w-none">
                     {getAnswer(faq).fellBack && <p className="text-xs text-[var(--color-text-muted)]">{t('lang.untranslated', { language: meta.nativeName })}</p>}
-                    <div lang={getAnswer(faq).language} dir={getAnswer(faq).language === 'ar' ? 'rtl' : 'ltr'}
+                    <div
+                      lang={getAnswer(faq).language}
+                      dir={getAnswer(faq).language === 'ar' ? 'rtl' : 'ltr'}
                       className="text-[var(--color-text-secondary)] whitespace-pre-wrap"
-                      dangerouslySetInnerHTML={{ __html: getAnswer(faq).text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }}
-                    />
+                    >
+                      {renderFormattedAnswer(getAnswer(faq).text)}
+                    </div>
                   </div>
                 )}
               </Card>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -502,9 +524,11 @@ The heating assistance period is November 1 through April 30. Apply at mass.gov/
           <>
             <div className="flex flex-wrap gap-2">
               <button
+                type="button"
+                aria-pressed={selectedCategory === 'all'}
                 onClick={() => setSelectedCategory('all')}
                 className={cn(
-                  'px-4 py-2 rounded-lg font-heading font-medium text-sm',
+                  'px-4 py-2 rounded-lg font-heading font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',
                   selectedCategory === 'all'
                     ? 'bg-[var(--color-accent-primary)] text-white'
                     : 'bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-tertiary)]'
@@ -515,9 +539,11 @@ The heating assistance period is November 1 through April 30. Apply at mass.gov/
               {FAQ_CATEGORIES.map(cat => (
                 <button
                   key={cat.id}
+                  type="button"
+                  aria-pressed={selectedCategory === cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
                   className={cn(
-                    'px-4 py-2 rounded-lg font-heading font-medium text-sm',
+                    'px-4 py-2 rounded-lg font-heading font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',
                     selectedCategory === cat.id
                       ? 'bg-[var(--color-accent-primary)] text-white'
                       : 'bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-tertiary)]'
@@ -536,39 +562,45 @@ The heating assistance period is November 1 through April 30. Apply at mass.gov/
                   <div className="space-y-3">
                     {category.faqs.map((faq, idx) => {
                       const faqId = `${category.id}-${idx}`;
+                      const panelId = `faq-panel-${faqId}`;
                       const isExpanded = expandedFAQs.includes(faqId);
 
                       return (
                         <Card key={idx} className="overflow-hidden">
                           <button
+                            type="button"
                             aria-expanded={isExpanded}
+                            aria-controls={panelId}
                             onClick={() => toggleFAQ(faqId)}
-                            className="w-full p-4 text-start flex items-center gap-3 hover:bg-[var(--color-bg-tertiary)] transition-colors"
+                            className="w-full p-4 text-start flex items-center gap-3 hover:bg-[var(--color-bg-tertiary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                           >
                             <div className="flex-1">
                               <h3 className="font-heading font-semibold">{faq.q}</h3>
                             </div>
-                            <ChevronDown className={cn(
-                              'w-5 h-5 transition-transform flex-shrink-0',
-                              isExpanded && 'rotate-180'
-                            )} />
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={cn(
+                                'w-5 h-5 transition-transform flex-shrink-0',
+                                isExpanded && 'rotate-180'
+                              )}
+                            />
                           </button>
                           {isExpanded && (
                             <motion.div
+                              id={panelId}
                               initial={{ height: 0, opacity: 0 }}
                               animate={{ height: 'auto', opacity: 1 }}
                               className="px-4 pb-4 border-t border-[var(--color-border)]"
                             >
                               <div className="pt-4 prose prose-sm max-w-none">
                                 {getAnswer(faq).fellBack && <p className="text-xs text-[var(--color-text-muted)]">{t('lang.untranslated', { language: meta.nativeName })}</p>}
-                                <div lang={getAnswer(faq).language} dir={getAnswer(faq).language === 'ar' ? 'rtl' : 'ltr'}
+                                <div
+                                  lang={getAnswer(faq).language}
+                                  dir={getAnswer(faq).language === 'ar' ? 'rtl' : 'ltr'}
                                   className="text-[var(--color-text-secondary)] whitespace-pre-wrap text-sm leading-relaxed"
-                                  dangerouslySetInnerHTML={{
-                                    __html: getAnswer(faq).text
-                                      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                                      .replace(/\n/g, '<br>')
-                                  }}
-                                />
+                                >
+                                  {renderFormattedAnswer(getAnswer(faq).text)}
+                                </div>
                               </div>
                               {faq.sources && faq.sources.length > 0 && (
                                 <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
@@ -583,7 +615,7 @@ The heating assistance period is November 1 through April 30. Apply at mass.gov/
                                         className="inline-flex items-center gap-1 text-xs text-[var(--color-accent-primary)] hover:underline"
                                       >
                                         {source.name}
-                                        <ExternalLink className="w-3 h-3" />
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                       </a>
                                     ))}
                                   </div>

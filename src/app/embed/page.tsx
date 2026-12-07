@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ExternalLink, MapPin, Phone, Search } from 'lucide-react';
@@ -35,6 +35,7 @@ const CATEGORY_KEYS: Record<ResourceCategory, TranslationKey> = {
 function EmbedDirectoryInner() {
   const searchParams = useSearchParams();
   const { t, lang, meta, pickContent } = useI18n();
+  const searchId = useId();
   const initialCat = (searchParams.get('category') as ResourceCategory | null) ?? 'all';
   const neighborhoodFilter = searchParams.get('neighborhood')?.toLowerCase() ?? '';
   const [category, setCategory] = useState<ResourceCategory | 'all'>(
@@ -83,16 +84,20 @@ function EmbedDirectoryInner() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 basis-full sm:basis-auto">
+            <label htmlFor={searchId} className="sr-only">
+              {t('embed.searchPlaceholder')}
+            </label>
             <Search
               className="pointer-events-none absolute inset-y-0 start-2.5 my-auto h-3.5 w-3.5 text-[var(--color-text-muted)]"
               aria-hidden="true"
             />
             <input
+              id={searchId}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('embed.searchPlaceholder')}
-              className="h-8 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-secondary)] ps-8 pe-2.5 text-xs outline-none focus:border-[var(--color-accent-primary)]"
+              className="h-8 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-secondary)] ps-8 pe-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             />
           </div>
           <div className="flex flex-wrap gap-1">
@@ -100,9 +105,10 @@ function EmbedDirectoryInner() {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 font-heading text-[11px] font-semibold capitalize',
+                  'rounded-full border px-2.5 py-1 font-heading text-[11px] font-semibold capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',
                   category === cat
                     ? 'border-transparent bg-[var(--color-accent-primary)] text-white'
                     : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]',
@@ -158,6 +164,18 @@ function EmbedDirectoryInner() {
             );
           })}
         </ul>
+
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-2.5 text-[11px] text-[var(--color-text-muted)]">
+          <span>{t('embed.footerNote')}</span>
+          <span className="flex items-center gap-3">
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-[var(--color-accent-primary)]">
+              {t('legal.privacyTitle')}
+            </Link>
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-[var(--color-accent-primary)]">
+              {t('legal.termsTitle')}
+            </Link>
+          </span>
+        </footer>
       </div>
     </main>
   );

@@ -21,4 +21,6 @@ export const NAV_LABEL_KEY: Record<string, TranslationKey> = {
   '/about': 'about.title',
   '/privacy': 'privacy.title',
   '/terms': 'legal.termsTitle',
+  '/cookies': 'cookies.title',
+  '/refund': 'refund.title',
 };

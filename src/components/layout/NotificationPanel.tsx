@@ -241,6 +241,7 @@ export function NotificationPanel() {
           <motion.div
             id="notification-panel"
             role="dialog"
+            aria-modal="false"
             aria-label={t('notifications.title')}
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -84,6 +84,6 @@ export function placeJsonLd(resource: {
     url: resource.website ?? undefined,
     description: resource.hoursNote ?? undefined,
     containedInPlace: resource.neighborhood ? { "@type": "Place", name: resource.neighborhood } : undefined,
-    additionalType: resource.category ? `https://dor101.org/${resource.category}` : undefined,
+    additionalType: resource.category ? new URL(`/resources?category=${encodeURIComponent(resource.category)}`, SITE_URL).toString() : undefined,
   };
 }

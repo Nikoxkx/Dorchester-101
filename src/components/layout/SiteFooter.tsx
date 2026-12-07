@@ -7,7 +7,7 @@ import { APP_EVENTS } from '@/hooks/useKeyboardShortcuts';
 import { useHydratedNow } from '@/hooks/useNow';
 import { ReportProblem } from '@/components/a11y';
 import { RESOURCES, lastReviewedOn, reviewBacklog } from '@/data/resources';
-import { APP_VERSION, REPO_URL } from '@/lib/site';
+import { APP_VERSION, CONTACT_EMAIL, hasEmailContact, LEGAL_ENTITY_NAME, REPO_URL } from '@/lib/site';
 import { useAppStore } from '@/stores/appStore';
 
 /**
@@ -22,6 +22,7 @@ import { useAppStore } from '@/stores/appStore';
 export function SiteFooter() {
   const { t, format } = useI18n();
   const weatherEnabled = useAppStore((s) => s.weatherEnabled);
+  const brandStyle = useAppStore((s) => s.brandStyle);
   const reviewed = lastReviewedOn();
   const now = useHydratedNow(60_000);
   const backlog = now === null ? null : reviewBacklog(new Date(now));
@@ -117,6 +118,16 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/cookies" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] hover:underline">
+                {t('legal.cookiesTitle')}
+              </Link>
+            </li>
+            <li>
+              <Link href="/refund" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] hover:underline">
+                {t('legal.refundTitle')}
+              </Link>
+            </li>
+            <li>
               <a
                 href={REPO_URL}
                 target="_blank"
@@ -135,11 +146,28 @@ export function SiteFooter() {
 
       <div className="border-t border-[var(--color-border)]">
         <div className="mx-auto flex w-full max-w-[86rem] flex-col gap-2 px-4 py-3 text-[11px] text-[var(--color-text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="flex items-center gap-1.5">
-            <Heart className="w-3.5 h-3.5 text-[var(--color-accent-secondary)]" aria-hidden="true" />
-            <span>{t('dashboard.footer.photoCredit')}</span>
-          </p>
-          <p className="font-mono">{t('settings.version', { version: APP_VERSION })}</p>
+          <div className="space-y-1">
+            <p className="flex items-center gap-1.5">
+              <Heart className="w-3.5 h-3.5 shrink-0 text-[var(--color-accent-secondary)]" aria-hidden="true" />
+              <Link href="/about#photo-credits" className="hover:text-[var(--color-accent-primary)] hover:underline">
+                {brandStyle === 'classic'
+                  ? t('dashboard.footer.photoCredit')
+                  : t('dashboard.footer.skylineCredit')}
+              </Link>
+            </p>
+            <p>
+              {t('footer.operatorLine', { name: LEGAL_ENTITY_NAME })}
+              {hasEmailContact && (
+                <>
+                  {' · '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:text-[var(--color-accent-primary)]">
+                    {CONTACT_EMAIL}
+                  </a>
+                </>
+              )}
+            </p>
+          </div>
+          <p className="font-mono shrink-0">{t('settings.version', { version: APP_VERSION })}</p>
         </div>
       </div>
     </footer>

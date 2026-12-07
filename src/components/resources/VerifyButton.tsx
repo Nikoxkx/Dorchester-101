@@ -59,6 +59,12 @@ export function VerifyButton({ resourceId }: { resourceId: string }) {
       type="button"
       onClick={handleConfirm}
       disabled={justConfirmed}
+      title={t('verify.localNote')}
+      aria-label={
+        record
+          ? `${t('verify.count', { count: record.count })} · ${formatAgo(record.lastAt, t)} — ${t('verify.localNote')}`
+          : `${t('verify.confirmOpen')} — ${t('verify.localNote')}`
+      }
       className={cn(
         'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-heading text-[11px] font-bold transition-colors',
         justConfirmed

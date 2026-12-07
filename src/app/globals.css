@@ -29,7 +29,7 @@
   /* Ink */
   --color-text-primary: #152A32;
   --color-text-secondary: #40545B;
-  --color-text-muted: #64777D;
+  --color-text-muted: #56676C;
   --color-text-inverse: #F2F7F7;
   --color-border: #CFDCDE;
   --color-border-strong: #AFC1C4;
@@ -40,13 +40,13 @@
   --color-accent-primary-soft: #2E7186;
   --color-accent-secondary: #A63D35;
   --color-accent-green: #176847;
-  --color-accent-amber: #8D6414;
+  --color-accent-amber: #785510;
 
   /* MBTA official line colours (api-v3.mbta.com /routes) */
   --mbta-red: #DA291C;
   --mbta-orange: #ED8B00;
   --mbta-blue: #0086C2;
-  --mbta-green: #00953B;
+  --mbta-green: #00843D;
   --mbta-critical-bus: #FFC72C;
   --mbta-commuter-rail: #80276C;
   --mbta-ferry: #00838F;
@@ -537,7 +537,7 @@ html:is([data-surface="glass"], [data-surface="frost"], [data-surface="tinted"],
 /* AMI bands */
 .ami-30 { background-color: #14304F; color: #fff; }
 .ami-50 { background-color: #2C5A86; color: #fff; }
-.ami-60 { background-color: #4C80AF; color: #fff; }
+.ami-60 { background-color: #3A6C99; color: #fff; }
 .ami-80 { background-color: #8FB6DA; color: #17202B; }
 .ami-market { background-color: #C9C2B4; color: #17202B; }
 
@@ -1126,9 +1126,9 @@ html:is([data-surface="glass"], [data-surface="frost"], [data-surface="tinted"],
 /* Midnight — true black / near-black; light variant is a crisp white. */
 html[data-palette="midnight"] {
   --bg-primary-solid: #FFFFFF; --bg-secondary-solid: #F4F4F5; --bg-tertiary-solid: #E7E7EA; --bg-raised-solid: #FFFFFF;
-  --color-text-primary: #0A0A0B; --color-text-secondary: #3A3A40; --color-text-muted: #66666E;
+  --color-text-primary: #0A0A0B; --color-text-secondary: #3A3A40; --color-text-muted: #5F5F67;
   --color-border: #D9D9DE; --color-border-strong: #B4B4BC;
-  --color-accent-primary: #111111; --color-accent-primary-soft: #3C3C44; --color-accent-secondary: #C0392B;
+  --color-accent-primary: #111111; --color-accent-primary-soft: #3C3C44; --color-accent-secondary: #B83528;
 }
 html[data-palette="midnight"].dark {
   --bg-primary-solid: #000000; --bg-secondary-solid: #0B0B0D; --bg-tertiary-solid: #161619; --bg-raised-solid: #101013;
@@ -1141,9 +1141,9 @@ html[data-palette="midnight"].dark {
 /* Forest — deep green and cream. */
 html[data-palette="forest"] {
   --bg-primary-solid: #F7F8F3; --bg-secondary-solid: #ECEFE4; --bg-tertiary-solid: #DDE3D2; --bg-raised-solid: #FDFDF9;
-  --color-text-primary: #14211A; --color-text-secondary: #3F4F45; --color-text-muted: #66766C;
+  --color-text-primary: #14211A; --color-text-secondary: #3F4F45; --color-text-muted: #56645B;
   --color-border: #CFD8C6; --color-border-strong: #A9B7A0;
-  --color-accent-primary: #1F5A3A; --color-accent-primary-soft: #3B7D5A; --color-accent-secondary: #A85A22; --color-accent-green: #1F5A3A;
+  --color-accent-primary: #1F5A3A; --color-accent-primary-soft: #3B7D5A; --color-accent-secondary: #944F1E; --color-accent-green: #1F5A3A;
 }
 html[data-palette="forest"].dark {
   --bg-primary-solid: #0C1511; --bg-secondary-solid: #121E18; --bg-tertiary-solid: #1A2A22; --bg-raised-solid: #15231C;
@@ -1155,7 +1155,7 @@ html[data-palette="forest"].dark {
 /* Brick — Dorchester red-brick and warm plaster. */
 html[data-palette="brick"] {
   --bg-primary-solid: #FBF6F2; --bg-secondary-solid: #F3EAE3; --bg-tertiary-solid: #E8DBD0; --bg-raised-solid: #FFFCFA;
-  --color-text-primary: #2A1A15; --color-text-secondary: #5A4640; --color-text-muted: #7E6B65;
+  --color-text-primary: #2A1A15; --color-text-secondary: #5A4640; --color-text-muted: #6C5C56;
   --color-border: #DECFC5; --color-border-strong: #BFA99C;
   --color-accent-primary: #8E2E22; --color-accent-primary-soft: #B24A3B; --color-accent-secondary: #14304F;
 }
@@ -1169,9 +1169,9 @@ html[data-palette="brick"].dark {
 /* Slate — neutral cool grey, low colour. */
 html[data-palette="slate"] {
   --bg-primary-solid: #F5F7F9; --bg-secondary-solid: #ECEFF3; --bg-tertiary-solid: #DFE4EA; --bg-raised-solid: #FFFFFF;
-  --color-text-primary: #121A24; --color-text-secondary: #3E4A58; --color-text-muted: #66727F;
+  --color-text-primary: #121A24; --color-text-secondary: #3E4A58; --color-text-muted: #5A6470;
   --color-border: #D1D8E0; --color-border-strong: #A9B4C1;
-  --color-accent-primary: #2F4A66; --color-accent-primary-soft: #4E6B89; --color-accent-secondary: #B5432F;
+  --color-accent-primary: #2F4A66; --color-accent-primary-soft: #4E6B89; --color-accent-secondary: #AA3F2C;
 }
 html[data-palette="slate"].dark {
   --bg-primary-solid: #0E1216; --bg-secondary-solid: #151A20; --bg-tertiary-solid: #1E252D; --bg-raised-solid: #191F26;
@@ -1183,7 +1183,7 @@ html[data-palette="slate"].dark {
 /* Sand — warm paper and ochre; the gentlest on the eyes in daylight. */
 html[data-palette="sand"] {
   --bg-primary-solid: #FBF5E9; --bg-secondary-solid: #F3EAD6; --bg-tertiary-solid: #E9DCC0; --bg-raised-solid: #FFFBF2;
-  --color-text-primary: #2B2418; --color-text-secondary: #5A4F3E; --color-text-muted: #7E7260;
+  --color-text-primary: #2B2418; --color-text-secondary: #5A4F3E; --color-text-muted: #685E4E;
   --color-border: #DFD2B8; --color-border-strong: #C1B08F;
   --color-accent-primary: #7A4E0F; --color-accent-primary-soft: #A0702B; --color-accent-secondary: #1F4E6B; --color-accent-amber: #7A4E0F;
 }
@@ -1197,9 +1197,9 @@ html[data-palette="sand"].dark {
 /* Violet — indigo accents on cool white / deep plum. */
 html[data-palette="violet"] {
   --bg-primary-solid: #F8F6FC; --bg-secondary-solid: #EFEBF7; --bg-tertiary-solid: #E3DCF0; --bg-raised-solid: #FFFFFF;
-  --color-text-primary: #171226; --color-text-secondary: #453C5C; --color-text-muted: #6E6683;
+  --color-text-primary: #171226; --color-text-secondary: #453C5C; --color-text-muted: #635B76;
   --color-border: #D6CEE6; --color-border-strong: #B2A6CB;
-  --color-accent-primary: #4A2E8A; --color-accent-primary-soft: #6B4FB0; --color-accent-secondary: #B0402F;
+  --color-accent-primary: #4A2E8A; --color-accent-primary-soft: #6B4FB0; --color-accent-secondary: #A63C2C;
 }
 html[data-palette="violet"].dark {
   --bg-primary-solid: #100C1A; --bg-secondary-solid: #171226; --bg-tertiary-solid: #201A33; --bg-raised-solid: #1B1530;
@@ -1211,9 +1211,9 @@ html[data-palette="violet"].dark {
 /* Lagoon — teal harbor shallows: green-blue and bright. */
 html[data-palette="lagoon"] {
   --bg-primary-solid: #F4FAF8; --bg-secondary-solid: #E4F1ED; --bg-tertiary-solid: #CFE6DE; --bg-raised-solid: #FCFEFD;
-  --color-text-primary: #0E2420; --color-text-secondary: #39514B; --color-text-muted: #5F776F;
+  --color-text-primary: #0E2420; --color-text-secondary: #39514B; --color-text-muted: #50655E;
   --color-border: #C2DAD2; --color-border-strong: #97BCB0;
-  --color-accent-primary: #0F6B5C; --color-accent-primary-soft: #2A8A76; --color-accent-secondary: #B3541E; --color-accent-green: #156B45;
+  --color-accent-primary: #0F6B5C; --color-accent-primary-soft: #2A8A76; --color-accent-secondary: #9C491A; --color-accent-green: #156B45;
 }
 html[data-palette="lagoon"].dark {
   --bg-primary-solid: #081713; --bg-secondary-solid: #0E211C; --bg-tertiary-solid: #16302A; --bg-raised-solid: #112722;
@@ -1225,7 +1225,7 @@ html[data-palette="lagoon"].dark {
 /* Rose — blush plaster and deep rosewood. */
 html[data-palette="rose"] {
   --bg-primary-solid: #FBF4F5; --bg-secondary-solid: #F5E6E9; --bg-tertiary-solid: #EAD3D9; --bg-raised-solid: #FFFBFC;
-  --color-text-primary: #2A1218; --color-text-secondary: #5C3B43; --color-text-muted: #7E5E67;
+  --color-text-primary: #2A1218; --color-text-secondary: #5C3B43; --color-text-muted: #70535C;
   --color-border: #E3C6CD; --color-border-strong: #C39BA6;
   --color-accent-primary: #9E2B4F; --color-accent-primary-soft: #BC4F73; --color-accent-secondary: #1F4E6B;
 }
@@ -1239,9 +1239,9 @@ html[data-palette="rose"].dark {
 /* Sunset — coral, amber and the last light over the bay. */
 html[data-palette="sunset"] {
   --bg-primary-solid: #FBF5EE; --bg-secondary-solid: #F6E7D8; --bg-tertiary-solid: #EED7BE; --bg-raised-solid: #FFFDF9;
-  --color-text-primary: #2C1A10; --color-text-secondary: #5C4634; --color-text-muted: #7E6A58;
+  --color-text-primary: #2C1A10; --color-text-secondary: #5C4634; --color-text-muted: #6A594A;
   --color-border: #E2CFB4; --color-border-strong: #BFA181;
-  --color-accent-primary: #A64A12; --color-accent-primary-soft: #C46A2E; --color-accent-secondary: #146B66; --color-accent-amber: #A64A12;
+  --color-accent-primary: #994410; --color-accent-primary-soft: #C46A2E; --color-accent-secondary: #146B66; --color-accent-amber: #994410;
 }
 html[data-palette="sunset"].dark {
   --bg-primary-solid: #1A110A; --bg-secondary-solid: #231610; --bg-tertiary-solid: #302014; --bg-raised-solid: #281A11;
@@ -1253,9 +1253,9 @@ html[data-palette="sunset"].dark {
 /* Cobalt — a vivid, confident blue, deeper than harbor. */
 html[data-palette="cobalt"] {
   --bg-primary-solid: #F4F7FD; --bg-secondary-solid: #E5ECFA; --bg-tertiary-solid: #CFDEF5; --bg-raised-solid: #FFFFFF;
-  --color-text-primary: #0E1B33; --color-text-secondary: #3A4E73; --color-text-muted: #5B6E8C;
+  --color-text-primary: #0E1B33; --color-text-secondary: #3A4E73; --color-text-muted: #4F607A;
   --color-border: #C3D2EC; --color-border-strong: #94ACD4;
-  --color-accent-primary: #1D4FB8; --color-accent-primary-soft: #3D6FD0; --color-accent-secondary: #B03060;
+  --color-accent-primary: #1D4FB8; --color-accent-primary-soft: #3D6FD0; --color-accent-secondary: #A92D5C;
 }
 html[data-palette="cobalt"].dark {
   --bg-primary-solid: #081226; --bg-secondary-solid: #0E1A36; --bg-tertiary-solid: #17264A; --bg-raised-solid: #111F3E;
@@ -1267,9 +1267,9 @@ html[data-palette="cobalt"].dark {
 /* Orchid — magenta orchid, warmer and brighter than violet. */
 html[data-palette="orchid"] {
   --bg-primary-solid: #FAF4FB; --bg-secondary-solid: #F2E4F4; --bg-tertiary-solid: #E7CFEC; --bg-raised-solid: #FFFBFF;
-  --color-text-primary: #26102B; --color-text-secondary: #4E3755; --color-text-muted: #715E7A;
+  --color-text-primary: #26102B; --color-text-secondary: #4E3755; --color-text-muted: #66546E;
   --color-border: #DCC3E2; --color-border-strong: #B79AC0;
-  --color-accent-primary: #8A2B8F; --color-accent-primary-soft: #A855B3; --color-accent-secondary: #0F6B5C;
+  --color-accent-primary: #8A2B8F; --color-accent-primary-soft: #A855B3; --color-accent-secondary: #0E6658;
 }
 html[data-palette="orchid"].dark {
   --bg-primary-solid: #160A1C; --bg-secondary-solid: #1F1029; --bg-tertiary-solid: #2B1839; --bg-raised-solid: #241430;
@@ -1278,16 +1278,24 @@ html[data-palette="orchid"].dark {
   --color-accent-primary: #E2A3F5; --color-accent-primary-soft: #B974D6; --color-accent-secondary: #6EDDBE;
 }
 
-/* Accent-filled surfaces (banner, primary buttons, active pills) always carry
-   white text. In dark mode most palettes use a light accent for links and icons,
-   which would leave white text unreadable on a filled surface — so the *fill* is
-   deepened instead of recolouring the text. Icons and text on those surfaces stay
-   white in every palette, light or dark. */
-:root { --color-accent-fill: var(--color-accent-primary); }
-html.dark { --color-accent-fill: color-mix(in srgb, var(--color-accent-primary) 42%, #0B1017); }
+/* Accent-filled surfaces (banner, primary buttons, active pills, danger/success
+   badges with white ink). In dark mode palettes use light accents for links and
+   icons, so filled surfaces carrying white text deepen their background instead
+   of recolouring the text to keep WCAG AA contrast in every palette. */
+:root {
+  --color-accent-fill: var(--color-accent-primary);
+  --color-accent-secondary-fill: var(--color-accent-secondary);
+  --color-accent-green-fill: var(--color-accent-green);
+}
+html.dark {
+  --color-accent-fill: color-mix(in srgb, var(--color-accent-primary) 42%, #0B1017);
+  --color-accent-secondary-fill: color-mix(in srgb, var(--color-accent-secondary) 45%, #0B1017);
+  --color-accent-green-fill: color-mix(in srgb, var(--color-accent-green) 42%, #0B1017);
+}
 html[data-palette="midnight"].dark { --color-accent-fill: #1E1E24; }
-html.dark .bg-\[var\(--color-accent-primary\)\] { background-color: var(--color-accent-fill); }
-html.dark .bg-\[var\(--color-accent-primary\)\] { color: #FFFFFF; }
+html.dark .bg-\[var\(--color-accent-primary\)\] { background-color: var(--color-accent-fill); color: #FFFFFF; }
+html.dark .bg-\[var\(--color-accent-secondary\)\].text-white { background-color: var(--color-accent-secondary-fill); color: #FFFFFF; }
+html.dark .bg-\[var\(--color-accent-green\)\].text-white { background-color: var(--color-accent-green-fill); color: #FFFFFF; }
 
 /* Dashboard preview: keep Leaflet's panes inside the card (they otherwise create
    their own stacking context above later sections while scrolling). */
@@ -1391,6 +1399,8 @@ html[data-contrast="high"] {
   --color-border-strong: #000000;
   --color-accent-primary: #002D74;
   --color-accent-secondary: #8B0000;
+  --color-accent-green: #005026;
+  --color-accent-amber: #5C3D00;
   --shadow-sm: none;
   --shadow-md: 0 0 0 1px #000;
   --shadow-lg: 0 0 0 2px #000;
@@ -1408,6 +1418,8 @@ html[data-contrast="high"].dark {
   --color-border-strong: #FFFFFF;
   --color-accent-primary: #82CFFF;
   --color-accent-secondary: #FFAB91;
+  --color-accent-green: #7CE8B1;
+  --color-accent-amber: #FFD66E;
 }
 
 html[data-contrast="high"] .dor101-backdrop::before,

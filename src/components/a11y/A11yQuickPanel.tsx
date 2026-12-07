@@ -240,7 +240,6 @@ function QuickTri({
     <button
       type="button"
       onClick={onCycle}
-      aria-label={label}
       className={cn(
         'rounded-[var(--radius-md)] border p-2 text-start transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',

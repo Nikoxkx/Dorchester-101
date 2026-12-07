@@ -198,8 +198,15 @@ export async function GET(request: Request) {
     })
     .filter((f): f is { id: string; name: string; url: string; language: string; homepage: string } => f !== null);
 
-  const cacheKey = `news:${selected.map((f) => f.id).join('+')}:${customFeeds.map((f) => f.url).join('+')}:${sinceHours}`;
-  const cached = globalCache.get<{ articles: Article[]; results: FeedResult[]; fetchedAt: string; snapshot: { asOf: string; note: string } | null }>(cacheKey);
+  const hasCustomFeeds = customFeeds.length > 0;
+  const cacheHeader = hasCustomFeeds
+    ? 'private, no-store'
+    : 'public, s-maxage=180, stale-while-revalidate=900';
+
+  const cacheKey = `news:${selected.map((f) => f.id).join('+')}::${sinceHours}`;
+  const cached = hasCustomFeeds
+    ? null
+    : globalCache.get<{ articles: Article[]; results: FeedResult[]; fetchedAt: string; snapshot: { asOf: string; note: string } | null }>(cacheKey);
   if (cached) {
     return NextResponse.json(
       {
@@ -215,7 +222,7 @@ export async function GET(request: Request) {
         refreshInterval: CACHE_TTL.NEWS,
         nextUpdate: new Date(new Date(cached.fetchedAt).getTime() + CACHE_TTL.NEWS).toISOString(),
       },
-      { headers: { 'cache-control': 'public, s-maxage=180, stale-while-revalidate=900', 'X-Cache-Status': 'HIT' } }
+      { headers: { 'cache-control': cacheHeader, 'X-Cache-Status': 'HIT' } }
     );
   }
 
@@ -299,14 +306,17 @@ export async function GET(request: Request) {
   // readable during a publisher outage, not to delay the live feed's return.
   // The route is asked at most once per panel poll, so this cannot hammer a
   // publisher that is down — it just means recovery takes ≤60 seconds.
-  globalCache.set(cacheKey, { articles: merged, results: feedResults, fetchedAt: payload.fetchedAt, snapshot: payload.snapshot }, snapshotNote ? 60_000 : CACHE_TTL.NEWS);
+  // Never retain visitor-supplied custom feed URLs or payloads in shared server/CDN caches.
+  if (!hasCustomFeeds) {
+    globalCache.set(cacheKey, { articles: merged, results: feedResults, fetchedAt: payload.fetchedAt, snapshot: payload.snapshot }, snapshotNote ? 60_000 : CACHE_TTL.NEWS);
+  }
 
   return NextResponse.json(payload, {
     // 200 even when some feeds fail: partial news is not an error, and the
     // per-feed status tells the interface which sentence to show.
     status: 200,
     headers: {
-      'cache-control': 'public, s-maxage=180, stale-while-revalidate=900',
+      'cache-control': cacheHeader,
       'X-Cache-Status': 'MISS',
       'X-Articles-Count': String(merged.length),
     },

@@ -135,11 +135,11 @@ export function ClothingCard({ place }: { place: ClothingPlaceView }) {
           </a>
         )}
         {mapsUrl && (
-          <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-3.5 py-1.5 font-heading text-sm font-bold">
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('clothing.directions')}: ${place.name}`} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-3.5 py-1.5 font-heading text-sm font-bold">
             <MapPin className="h-4 w-4" aria-hidden="true" /> {t('clothing.directions')}
           </a>
         )}
-        <a href={place.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-3.5 py-1.5 font-heading text-sm font-bold">
+        <a href={place.website} target="_blank" rel="noopener noreferrer" aria-label={`${t('clothing.visitSite')}: ${place.name}`} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-3.5 py-1.5 font-heading text-sm font-bold">
           {t('clothing.visitSite')} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { useBadgeStore } from '@/stores/badgeStore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -45,14 +45,27 @@ export function FieldNotes({
   compact?: boolean;
 }) {
   const { t, format } = useI18n();
+  const inputId = useId();
+  const panelId = useId();
+  const hintId = useId();
+  const consentId = useId();
+  const errorId = useId();
   const [notes, setNotes] = useState<NoteItem[]>(() => loadNotes(scope));
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(!compact);
+  const [consent, setConsent] = useState(() => loadNotes(scope).length > 0);
+  const [consentError, setConsentError] = useState(false);
   const earn = useBadgeStore((s) => s.earn);
 
-  const addNote = () => {
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
     const trimmed = draft.trim();
     if (!trimmed) return;
+    if (!consent) {
+      setConsentError(true);
+      return;
+    }
+    setConsentError(false);
     const next: NoteItem[] = [
       { id: `${Date.now()}`, text: trimmed, createdAt: new Date().toISOString() },
       ...notes,
@@ -89,42 +102,69 @@ export function FieldNotes({
       <div className="inline-flex flex-col">
         <button
           type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-1 font-heading text-[11px] font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)]"
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2.5 py-1 font-heading text-[11px] font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           <FileText className="h-3 w-3" aria-hidden="true" />
           {t('notes.button')} {notes.length > 0 ? `(${notes.length})` : ''}
         </button>
         {open && (
-          <div className="mt-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-2.5 text-xs">
-            <div className="flex gap-1.5">
-              <input
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addNote()}
-                placeholder={t('notes.placeholderShort')}
-                className="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-2.5 py-1 text-xs outline-none focus:border-[var(--color-accent-primary)]"
-              />
-              <button
-                type="button"
-                onClick={addNote}
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-accent-primary)] px-2.5 py-1 font-heading text-xs font-bold text-white"
-              >
-                <Plus className="h-3 w-3" aria-hidden="true" />
-                {t('common.save')}
-              </button>
-            </div>
+          <div id={panelId} className="mt-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-2.5 text-xs space-y-2">
+            <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
+              <div className="flex gap-1.5">
+                <label htmlFor={inputId} className="sr-only">
+                  {t('notes.placeholderShort')}
+                </label>
+                <input
+                  id={inputId}
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  aria-describedby={hintId}
+                  placeholder={t('notes.placeholderShort')}
+                  className="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-2.5 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-accent-primary)] px-2.5 py-1 font-heading text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                >
+                  <Plus className="h-3 w-3" aria-hidden="true" />
+                  {t('common.save')}
+                </button>
+              </div>
+              <label htmlFor={consentId} className="flex items-start gap-1.5 text-[11px] text-[var(--color-text-muted)] cursor-pointer">
+                <input
+                  id={consentId}
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => {
+                    setConsent(e.target.checked);
+                    if (e.target.checked) setConsentError(false);
+                  }}
+                  aria-invalid={consentError}
+                  aria-describedby={consentError ? errorId : undefined}
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-[var(--color-accent-primary)]"
+                />
+                <span id={hintId}>{t('notes.consentLabel')}</span>
+              </label>
+              {consentError && (
+                <p id={errorId} role="alert" className="text-[11px] font-semibold text-[var(--color-accent-secondary)]">
+                  {t('notes.consentRequired')}
+                </p>
+              )}
+            </form>
             {notes.length > 0 && (
-              <ul className="mt-2 space-y-1">
+              <ul className="space-y-1">
                 {notes.map((n) => (
                   <li key={n.id} className="flex items-center justify-between gap-2 rounded bg-[var(--color-bg-primary)] px-2 py-1">
                     <span className="truncate">{n.text}</span>
                     <button
                       type="button"
                       onClick={() => removeNote(n.id)}
-                      aria-label={t('notes.delete')}
-                      className="text-[var(--color-text-muted)] hover:text-[var(--color-accent-red)]"
+                      aria-label={`${t('notes.delete')}: ${n.text.slice(0, 40)}`}
+                      className="text-[var(--color-text-muted)] hover:text-[var(--color-accent-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -160,24 +200,52 @@ export function FieldNotes({
         <p className="text-xs text-[var(--color-text-muted)]">
           {t('notes.intro')}
         </p>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && addNote()}
-            placeholder={t('notes.placeholder')}
-            className="h-9 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 text-xs outline-none focus:border-[var(--color-accent-primary)]"
-          />
-          <button
-            type="button"
-            onClick={addNote}
-            className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-accent-primary)] px-3 py-1.5 font-heading text-xs font-bold text-white"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('common.save')}
-          </button>
-        </div>
+        <p id={hintId} className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
+          {t('notes.privacyHint')}
+        </p>
+        <form onSubmit={handleSubmit} noValidate className="space-y-2">
+          <div className="flex gap-2">
+            <label htmlFor={inputId} className="sr-only">
+              {t('notes.placeholder')}
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              aria-describedby={hintId}
+              placeholder={t('notes.placeholder')}
+              className="h-9 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-accent-primary)] px-3 py-1.5 font-heading text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('common.save')}
+            </button>
+          </div>
+          <label htmlFor={consentId} className="flex items-start gap-2 text-[11px] text-[var(--color-text-secondary)] cursor-pointer">
+            <input
+              id={consentId}
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (e.target.checked) setConsentError(false);
+              }}
+              aria-invalid={consentError}
+              aria-describedby={consentError ? errorId : undefined}
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-[var(--color-accent-primary)]"
+            />
+            <span>{t('notes.consentLabel')}</span>
+          </label>
+          {consentError && (
+            <p id={errorId} role="alert" className="text-[11px] font-semibold text-[var(--color-accent-secondary)]">
+              {t('notes.consentRequired')}
+            </p>
+          )}
+        </form>
         {notes.length === 0 ? (
           <p className="rounded-xl border border-dashed border-[var(--color-border)] px-3 py-3 text-xs text-[var(--color-text-muted)]">
             {t('notes.empty')}
@@ -198,8 +266,8 @@ export function FieldNotes({
                 <button
                   type="button"
                   onClick={() => removeNote(n.id)}
-                  aria-label={t('notes.delete')}
-                  className="mt-0.5 shrink-0 text-[var(--color-text-muted)] hover:text-[var(--color-accent-red)]"
+                  aria-label={`${t('notes.delete')}: ${n.text.slice(0, 40)}`}
+                  className="mt-0.5 shrink-0 text-[var(--color-text-muted)] hover:text-[var(--color-accent-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

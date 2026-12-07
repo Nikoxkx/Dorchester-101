@@ -65,24 +65,67 @@ describe('palettes', () => {
     }
   });
 
-  it('text contrast floors hold in every palette, both modes', () => {
-    const blocks: Array<[string, Record<string, string>]> = [['harbor :root', blockTokens(':root {')]];
+  it('text contrast floors hold in every palette, both modes, across all solid surfaces', () => {
+    const rootTokens = blockTokens(':root {');
+    const darkRootTokens = blockTokens('.dark {');
+    const blocks: Array<[string, Record<string, string>, boolean]> = [
+      ['harbor :root', rootTokens, false],
+      ['harbor dark', { ...rootTokens, ...darkRootTokens }, true],
+    ];
     for (const palette of NAMED) {
-      blocks.push([`${palette} light`, blockTokens(`html[data-palette="${palette}"] {`)]);
-      blocks.push([`${palette} dark`, blockTokens(`html[data-palette="${palette}"].dark {`)]);
+      blocks.push([`${palette} light`, { ...rootTokens, ...blockTokens(`html[data-palette="${palette}"] {`) }, false]);
+      blocks.push([`${palette} dark`, { ...rootTokens, ...darkRootTokens, ...blockTokens(`html[data-palette="${palette}"].dark {`) }, true]);
     }
-    for (const [label, tokens] of blocks) {
-      const bg = tokens['--bg-primary-solid'];
-      expect(contrast(tokens['--color-text-primary'], bg), `${label} text-primary`).toBeGreaterThanOrEqual(12);
-      expect(contrast(tokens['--color-text-secondary'], bg), `${label} text-secondary`).toBeGreaterThanOrEqual(7);
-      // The accent is used for links and buttons at text size.
-      expect(contrast(tokens['--color-accent-primary'], bg), `${label} accent`).toBeGreaterThanOrEqual(4.5);
-      // Muted is held to a sane floor; three upstream palettes sit just
-      // under 4.5 (4.29–4.50) and are tracked by name rather than by
-      // quietly lowering the bar for everyone.
-      const mutedFloor = /^harbor|forest|sand/.test(label) ? 4.25 : 4.5;
-      expect(contrast(tokens['--color-text-muted'], bg), `${label} muted`).toBeGreaterThanOrEqual(mutedFloor);
+    const mix = (hexA: string, pctA: number, hexB: string) => {
+      const parse = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace('#', '').slice(i, i + 2), 16));
+      const a = parse(hexA);
+      const b = parse(hexB);
+      const t = pctA / 100;
+      return '#' + [0, 1, 2].map((i) => Math.round(a[i] * t + b[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+    };
+
+    for (const [label, tokens, isDark] of blocks) {
+      const surfaces = [
+        tokens['--bg-primary-solid'],
+        tokens['--bg-secondary-solid'],
+        tokens['--bg-tertiary-solid'],
+        tokens['--bg-raised-solid'],
+      ];
+      expect(contrast(tokens['--color-text-primary'], surfaces[0]), `${label} text-primary`).toBeGreaterThanOrEqual(12);
+      expect(contrast(tokens['--color-text-secondary'], surfaces[0]), `${label} text-secondary`).toBeGreaterThanOrEqual(7);
+
+      for (const bg of surfaces) {
+        expect(contrast(tokens['--color-text-muted'], bg), `${label} muted on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens['--color-accent-primary'], bg), `${label} accent-primary on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens['--color-accent-secondary'], bg), `${label} accent-secondary on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens['--color-accent-amber'], bg), `${label} accent-amber on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens['--color-accent-green'], bg), `${label} accent-green on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+
+      if (isDark) {
+        const secFill = mix(tokens['--color-accent-secondary'], 45, '#0B1017');
+        const greenFill = mix(tokens['--color-accent-green'], 42, '#0B1017');
+        expect(contrast('#FFFFFF', secFill), `${label} white on dark secondary fill`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast('#FFFFFF', greenFill), `${label} white on dark green fill`).toBeGreaterThanOrEqual(4.5);
+      }
     }
+
+    // High-contrast modes meet WCAG AAA (7:1) across all solid surfaces.
+    const hcLight = { ...rootTokens, ...blockTokens('html[data-contrast="high"] {') };
+    const hcDark = { ...rootTokens, ...darkRootTokens, ...blockTokens('html[data-contrast="high"].dark {') };
+    for (const [label, tokens] of [['high-contrast light', hcLight], ['high-contrast dark', hcDark]] as const) {
+      for (const bg of [tokens['--bg-primary-solid'], tokens['--bg-secondary-solid'], tokens['--bg-tertiary-solid'], tokens['--bg-raised-solid']]) {
+        for (const key of ['--color-text-primary', '--color-text-secondary', '--color-text-muted', '--color-accent-primary', '--color-accent-secondary', '--color-accent-amber', '--color-accent-green']) {
+          expect(contrast(tokens[key], bg), `${label} ${key} on ${bg}`).toBeGreaterThanOrEqual(7.0);
+        }
+      }
+    }
+
+    // AMI 60% pill and MBTA Green line shield hold WCAG AA with white text.
+    const ami60 = css.match(/\.ami-60\s*\{\s*background-color:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    expect(ami60).toBeTruthy();
+    expect(contrast('#FFFFFF', ami60!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#FFFFFF', rootTokens['--mbta-green'])).toBeGreaterThanOrEqual(4.5);
   });
 
   it('no palette block sets --color-bg-* directly (surfaces derive them)', () => {

@@ -61,6 +61,7 @@ export function ShortcutHelp() {
         >
           <button
             type="button"
+            tabIndex={-1}
             aria-label={t('common.close')}
             className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-[2px] cursor-default"
             onClick={() => setOpen(false)}
@@ -115,9 +116,11 @@ export function ShortcutHelp() {
 
 /** Button that opens the sheet; the Header and the footer both use this. */
 export function ShortcutHelpButton({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
+      aria-label={t('a11y.keyboardMap')}
       onClick={() => window.dispatchEvent(new CustomEvent(APP_EVENTS.SHORTCUT_HELP_EVENT))}
       className={className}
     >
