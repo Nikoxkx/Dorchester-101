@@ -94,15 +94,15 @@ export async function GET(request: Request) {
   }
   const { category, q, open, stepFree, staleOnly, staleDays, limit, id } = parsed.data;
 
-  const hasSearchQuery = Boolean(q && q.trim().length > 0);
-  const cacheHeader = hasSearchQuery
-    ? 'private, max-age=60'
+  // Any filter can reveal a visitor's interests. Do not store parameterized
+  // requests in shared caches or in the process cache, including empty or
+  // unrecognized parameters. The unfiltered catalogue contains no user input.
+  const hasParameters = url.searchParams.size > 0;
+  const cacheHeader = hasParameters
+    ? 'private, no-store'
     : 'public, s-maxage=60, stale-while-revalidate=60';
-
-  // The dataset is static and the clock only needs minute-level accuracy, so a
-  // short shared cache keeps unfiltered requests fast without holding visitor search queries.
-  const cacheKey = `resources:${category ?? 'all'}:${open ?? ''}:${stepFree ?? ''}:${staleOnly ?? ''}:${staleDays}:${limit}:${id ?? ''}`;
-  const hit = hasSearchQuery ? null : globalCache.get(cacheKey);
+  const cacheKey = 'resources:unfiltered';
+  const hit = hasParameters ? null : globalCache.get(cacheKey);
   if (hit) {
     return NextResponse.json(hit, {
       headers: { 'cache-control': cacheHeader },
@@ -141,7 +141,7 @@ export async function GET(request: Request) {
     note: 'Open/closed values are computed in America/New_York from recorded schedules; providers may change their hours. See updatedAt for when this response was calculated.',
   };
 
-  if (!hasSearchQuery) {
+  if (!hasParameters) {
     globalCache.set(cacheKey, payload, CACHE_TTL.RESOURCES);
   }
 

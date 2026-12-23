@@ -63,7 +63,7 @@ export async function GET() {
   checks.push({
     name: 'transit-reference',
     status: transitAge > 120 ? 'degraded' : 'ok',
-    detail: `Timetables and colours checked ${TRANSIT_DATA_AS_OF} (${transitAge} days ago). Live arrivals come from api-v3.mbta.com.`,
+    detail: `Transit reference data dated ${TRANSIT_DATA_AS_OF} (${transitAge} days ago). Live arrival availability is reported by /api/mbta, not checked here.`,
   });
 
   checks.push({
@@ -71,8 +71,8 @@ export async function GET() {
     status: mbtaKeyStatus() === 'configured' ? 'ok' : 'degraded',
     detail:
       mbtaKeyStatus() === 'configured'
-        ? 'MBTA_API_KEY is set; requests are made with a key.'
-        : 'No MBTA_API_KEY, so arrivals run on the shared anonymous pool and fall back to the published timetable when it throttles.',
+        ? 'MBTA_API_KEY is configured. This check does not test feed availability.'
+        : 'No MBTA_API_KEY is configured. Public GTFS-realtime feeds can provide live arrivals; fallback departures are headway-based estimates, not a published timetable. This check does not test feed availability.',
   });
 
   checks.push({

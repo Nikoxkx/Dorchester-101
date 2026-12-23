@@ -151,7 +151,7 @@ describe('Boston-local resource hours', () => {
       expect(body.results[0].hours.today).toEqual(hotline.hours![4]);
       expect(body.results[0].requiresId).toBeNull();
       expect(body.results[0].acceptsEbt).toBeNull();
-      expect(response.headers.get('cache-control')).toContain('s-maxage=60');
+      expect(response.headers.get('cache-control')).toContain('private, no-store');
 
       globalCache.clear();
       vi.setSystemTime(new Date('2026-09-04T22:59:00Z')); // 6:59 PM Boston
