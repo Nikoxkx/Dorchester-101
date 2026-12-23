@@ -40,6 +40,14 @@ export function DirectoryView() {
   const [openOnly, setOpenOnly] = useState(false);
   const [staleFirst, setStaleFirst] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const hasActiveFilters = query !== '' || category !== 'all' || openOnly || staleFirst;
+
+  function clearFilters() {
+    setQuery('');
+    setCategory('all');
+    setOpenOnly(false);
+    setStaleFirst(false);
+  }
 
   // One timestamp per render pass. Every open/closed badge and every age on this
   // page is measured from it, so two rows cannot disagree about what "today" is.
@@ -161,10 +169,19 @@ export function DirectoryView() {
                 />
                 {t('directory.sortStaleness')}
               </label>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="min-h-9 rounded-xl px-2 font-heading text-xs font-semibold text-[var(--color-accent-primary)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                >
+                  {t('common.clearFilters')}
+                </button>
+              )}
             </div>
           </div>
-          <p className="text-[11px] text-[var(--color-text-muted)]">
-            {t('directory.showing', { shown: String(rows.length), total: String(RESOURCES.length) })} ·{' '}
+          <p role="status" aria-atomic="true" className="text-[11px] text-[var(--color-text-muted)]">
+            {t('directory.showing', { shown: format.number(rows.length), total: format.number(RESOURCES.length) })} ·{' '}
             {t('directory.langNote', { language: meta.nativeName })}
           </p>
         </div>

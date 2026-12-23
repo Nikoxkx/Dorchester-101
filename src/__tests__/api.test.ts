@@ -9,6 +9,7 @@ import { GET as resourcesGET } from "@/app/api/resources/route";
 import { GET as healthGET } from "@/app/api/health/route";
 import { RESOURCES } from "@/data/resources";
 import { FEED_SOURCE } from "@/data/sources";
+import { globalCache } from "@/lib/cache";
 
 const ITEM = {
   title: "Somerset pantry extends hours",
@@ -56,6 +57,19 @@ async function jsonFor(url: string): Promise<{ status: number; body: Record<stri
 }
 
 describe("/api/resources", () => {
+  it("does not cache parameterized requests in shared or process caches", async () => {
+    globalCache.clear();
+    for (const query of ['q=housing', 'category=food', 'id=unknown', 'open=1', 'q=', 'other=value']) {
+      const response = await resourcesGET(new Request(`http://localhost/api/resources?${query}`));
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(globalCache.getStats().size).toBe(0);
+    }
+    const unfiltered = await resourcesGET(new Request('http://localhost/api/resources'));
+    expect(unfiltered.headers.get('cache-control')).toContain('public');
+    expect(globalCache.getStats().size).toBe(1);
+    globalCache.clear();
+  });
+
   it("serialises the same catalogue the pages read, including verification state", async () => {
     const { status, body } = await jsonFor("/api/resources");
     expect(status).toBe(200);
@@ -110,13 +124,16 @@ describe("/api/resources", () => {
 
   it("searches name and summary across the record", async () => {
     const { body } = await jsonFor("/api/resources?q=food");
-    const results = body.results as Array<{ name: string }>;
+    const results = body.results as Array<{ id: string }>;
     expect(results.length).toBeGreaterThan(0);
-    expect(
-      results.every(
-        (record) => record.name.toLowerCase().includes("food") || true,
-      ),
-    ).toBe(true);
+    for (const result of results) {
+      const record = RESOURCES.find((item) => item.id === result.id);
+      expect(record).toBeDefined();
+      expect([
+        record!.name, record!.address, record!.neighborhood, record!.summary.en,
+        record!.services.join(' '), record!.operator ?? '',
+      ].join(' ').toLowerCase()).toContain('food');
+    }
   });
 });
 
@@ -125,7 +142,7 @@ describe("/api/health", () => {
     const response = await healthGET();
     const body = (await response.json()) as {
       status: string;
-      checks: Array<{ name: string; status: string }>;
+      checks: Array<{ name: string; status: string; detail: string }>;
       uptimeSeconds: number;
     };
     expect(["ok", "degraded", "error"]).toContain(body.status);
@@ -134,6 +151,9 @@ describe("/api/health", () => {
     for (const check of body.checks)
       expect(["ok", "degraded", "error"]).toContain(check.status);
     expect(body.uptimeSeconds).toBeGreaterThanOrEqual(0);
+    const transit = body.checks.find((check) => check.name === 'transit-feed');
+    expect(transit?.detail).toContain('does not test feed availability');
+    expect(transit?.detail).not.toContain('fall back to the published timetable');
   });
 });
 

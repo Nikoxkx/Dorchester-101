@@ -23,7 +23,6 @@ import { PermissionSetup } from '@/components/pwa/PermissionSetup';
 import { DownloadAppCard } from '@/components/pwa/DownloadAppCard';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { DataRefreshIndicator } from '@/components/ui/LoadingSpinner';
 import { RESOURCES, lastReviewedOn, reviewBacklog, verificationAge } from '@/data/resources';
 import { TRANSIT_LINES } from '@/data/transit';
 import { referenceLineName } from '@/i18n/transitReference';
@@ -44,6 +43,20 @@ import { newsLanguageName } from '@/i18n/newsContent';
 
 const pv: Variants = { initial: { opacity: 0, y: 20 }, enter: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 const cv: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } };
+
+// Both API routes can take up to 30 seconds server-side. Bound the browser
+// request too, so an interrupted connection cannot leave polling stuck forever.
+async function fetchDashboardJson(url: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 35_000);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('Dashboard request failed');
+    return await response.json();
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 interface NewsItem {
   id: string;
@@ -100,32 +113,67 @@ export default function DashboardPage() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [newsSnapshot, setNewsSnapshot] = useState<{ asOf: string; note: string } | null>(null);
   const [market, setMarket] = useState<MarketResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [lastRefresh, setLastRefresh] = useState<string | null>(null);
+  const [newsLoading, setNewsLoading] = useState(true);
+  const [newsError, setNewsError] = useState(false);
+  const [marketError, setMarketError] = useState(false);
+  const [feedProgress, setFeedProgress] = useState<{ responded: number; total: number } | null>(null);
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [newsRes, marketRes] = await Promise.allSettled([
-        fetch(`/api/news?limit=20&sinceHours=168&lang=${encodeURIComponent(lang)}`).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/market-data').then((r) => (r.ok ? r.json() : null)),
-      ]);
-      if (latestLanguage.current !== lang) return;
-      if (newsRes.status === 'fulfilled' && newsRes.value) {
-        setNews((newsRes.value.articles ?? []).slice(0, 3) as NewsItem[]);
-        setNewsSnapshot(newsRes.value.snapshot ?? null);
+    const id = ++requestId.current;
+    const current = () => requestId.current === id && latestLanguage.current === lang;
+    setNewsLoading(true);
+
+    // Resolve each panel independently: a slow market request must not keep
+    // available news hidden (or vice versa). A later retry supersedes both.
+    const newsRequest = (async () => {
+      try {
+        const payload = await fetchDashboardJson(`/api/news?limit=20&sinceHours=168&lang=${encodeURIComponent(lang)}`) as {
+          articles?: unknown; feeds?: Array<{ status?: string }>; snapshot?: { asOf: string; note: string } | null;
+        } | null;
+        if (!Array.isArray(payload?.articles)) throw new Error('Invalid news response');
+        if (!current()) return false;
+        setNews(payload.articles.slice(0, 3) as NewsItem[]);
+        setNewsSnapshot(payload.snapshot ?? null);
+        const feeds = Array.isArray(payload.feeds) ? payload.feeds : [];
+        const failed = feeds.some((feed: { status?: string }) => feed.status === 'failed');
+        setFeedProgress(failed ? {
+          responded: feeds.filter((feed: { status?: string }) => feed.status === 'ok' || feed.status === 'empty').length,
+          total: feeds.length,
+        } : null);
+        setNewsError(false);
+        return true;
+      } catch {
+        if (current()) {
+          setNews([]);
+          setNewsSnapshot(null);
+          setFeedProgress(null);
+          setNewsError(true);
+        }
+        return false;
+      } finally {
+        if (current()) setNewsLoading(false);
       }
-      if (marketRes.status === 'fulfilled' && marketRes.value) setMarket(marketRes.value as MarketResponse);
-      // A failed request is not a data update. Keep the previous timestamp
-      // when neither panel returned a payload.
-      if ((newsRes.status === 'fulfilled' && newsRes.value) || (marketRes.status === 'fulfilled' && marketRes.value)) {
-        const stamp = new Date().toISOString();
-        setLastRefresh(stamp);
-        setLastUpdated(stamp);
+    })();
+    const marketRequest = (async () => {
+      try {
+        const payload = await fetchDashboardJson('/api/market-data') as MarketResponse | null;
+        if (!payload || typeof payload !== 'object' || !payload.acs) throw new Error('Invalid market response');
+        if (!current()) return false;
+        setMarket(payload as MarketResponse);
+        setMarketError(false);
+        return true;
+      } catch {
+        if (current()) {
+          setMarket(null);
+          setMarketError(true);
+        }
+        return false;
       }
-    } finally {
-      if (latestLanguage.current === lang) setLoading(false);
-    }
+    })();
+    const [newsOk, marketOk] = await Promise.all([newsRequest, marketRequest]);
+    // A successful response from one panel does not mean both refreshed.
+    if (current() && newsOk && marketOk) setLastUpdated(new Date().toISOString());
   }, [setLastUpdated, lang]);
 
   // Mount, auto-refresh and Settings' "refresh now" all run through one rule, so
@@ -270,7 +318,6 @@ export default function DashboardPage() {
               {now && <>{format.date(now, 'long')} · </>}{t('dashboard.tagline')}
             </p>
           </div>
-          <DataRefreshIndicator lastUpdated={lastRefresh} isRefreshing={loading} />
         </header>
 
           </div>
@@ -303,6 +350,7 @@ export default function DashboardPage() {
             {t('dashboard.glance')}
           </h2>
           <motion.div variants={cv} initial="hidden" animate="visible" className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
             <StatCard
               icon={<DollarSign className="h-5 w-5" aria-hidden="true" />}
               label={t('stats.medianRent')}
@@ -319,6 +367,15 @@ export default function DashboardPage() {
               accent="var(--color-accent-primary)"
               details={rentDetails}
             />
+            {marketError && (
+              <div role="status" className="mt-2 text-xs text-[var(--color-text-secondary)]">
+                <p>{t('settings.refreshFailed')}</p>
+                <button type="button" onClick={() => void load()} className="mt-1 min-h-9 font-heading font-semibold text-[var(--color-accent-primary)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-primary)]">
+                  {t('common.retry')}
+                </button>
+              </div>
+            )}
+            </div>
             <StatCard
               icon={<Clock className="h-5 w-5" aria-hidden="true" />}
               label={t('stats.foodSites')}
@@ -396,13 +453,25 @@ export default function DashboardPage() {
                   {t('news.snapshotNotice', { date: format.date(newsSnapshot.asOf, 'medium') })}
                 </p>
               )}
+              {feedProgress && !newsSnapshot && (
+                <p role="status" className="mx-5 mb-1 text-xs text-[var(--color-text-secondary)]">
+                  {t('news.feedPartial', { ok: format.number(feedProgress.responded), total: format.number(feedProgress.total) })}
+                </p>
+              )}
               <CardContent>
-                {loading && news.length === 0 ? (
+                {newsLoading && news.length === 0 ? (
                   <ul className="flex flex-col gap-3" aria-busy="true">
                     {[0, 1, 2].map((i) => (
                       <li key={i} className="skeleton h-14 rounded-lg" />
                     ))}
                   </ul>
+                ) : newsError ? (
+                  <div role="status" className="rounded-lg border border-dashed border-[var(--color-border)] px-3 py-4 text-sm text-[var(--color-text-secondary)]">
+                    <p>{t('news.error')}</p>
+                    <button type="button" onClick={() => void load()} className="mt-1 min-h-9 font-heading font-semibold text-[var(--color-accent-primary)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-primary)]">
+                      {t('common.retry')}
+                    </button>
+                  </div>
                 ) : news.length === 0 ? (
                   <p className="rounded-lg border border-dashed border-[var(--color-border)] px-3 py-4 text-sm text-[var(--color-text-secondary)]">
                     {t('news.empty')}
