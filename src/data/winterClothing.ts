@@ -265,10 +265,9 @@ export const WINTER_CLOTHING: WinterClothingPlace[] = [
       en: 'Coats4Vets describes free coats for veterans. Call to check current availability and Boston-area options; the foundation’s Sandwich center is on Cape Cod.',
     },
     howToGet:
-      'Call (617) 378-3974 and ask about current coat availability and Boston-area events before traveling. The Coats4Vets page describes a 2023 program; confirm current registration and locations. The foundation’s Sandwich Empowerment Center is at 117 Route 6A.',
+      'Call 2-1-1 for referrals to available veterans’ coats near Boston. The Coats4Vets page describes a 2023 program; check the provider website for current registration and locations before traveling. The foundation’s Sandwich Empowerment Center is at 117 Route 6A.',
     eligibility: 'Ask about eligibility for current coat events. For Empowerment Center visits, the foundation says appointments and proof of service are required; rules for other events may differ.',
     neighborhood: 'Events vary; Sandwich center on Cape Cod',
-    phone: '(617) 378-3974',
     website: 'https://mmsfi.org/coats4vets/',
     verification: { checkedOn: '2026-10-31', source: 'mmsfi.org Coats4Vets and Empowerment Centers pages', status: 'needs-review' },
   },

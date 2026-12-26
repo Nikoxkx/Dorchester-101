@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import sharp from 'sharp';
 import { PUBLIC_ROUTES, SITE_URL } from '../src/lib/site';
 import { SOCIAL_IMAGE } from '../src/lib/social';
@@ -9,11 +9,11 @@ for (const route of PUBLIC_ROUTES.filter((path) => path !== '/settings')) {
   test(`share metadata is complete and unique for ${route}`, async ({ request }) => {
     const response = await request.get(route, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } });
     expect(response.ok()).toBeTruthy();
-    const $ = load(await response.text());
+    const document = new JSDOM(await response.text()).window.document;
     const tag = (key: string) => {
-      const nodes = $(`head meta[property="${key}"], head meta[name="${key}"]`);
+      const nodes = document.querySelectorAll(`head meta[property="${key}"], head meta[name="${key}"]`);
       expect(nodes, `${key} must occur once in head`).toHaveLength(1);
-      return nodes.attr('content');
+      return nodes[0]?.getAttribute('content');
     };
     expect(tag('og:image')).toBe(new URL(SOCIAL_IMAGE.url, SITE_URL).href);
     expect(tag('twitter:image')).toBe(tag('og:image'));
@@ -28,14 +28,14 @@ for (const route of PUBLIC_ROUTES.filter((path) => path !== '/settings')) {
     expect(tag('twitter:title')).toBe(tag('og:title'));
     expect(tag('twitter:description')).toBe(tag('og:description'));
     expect(tag('og:description')?.length).toBeGreaterThan(10);
-    expect(new URL($('head link[rel="canonical"]').attr('href')!).href).toBe(new URL(route, SITE_URL).href);
+    expect(new URL(document.querySelector('head link[rel="canonical"]')?.getAttribute('href')!).href).toBe(new URL(route, SITE_URL).href);
   });
 }
 
 test('Twitterbot can fetch both the head tags and the JPEG without authentication', async ({ request }) => {
   const response = await request.get('/', { headers: { 'User-Agent': 'Twitterbot/1.0' } });
-  const $ = load(await response.text());
-  expect($('head meta[name="twitter:image"]').attr('content')).toBe(new URL(SOCIAL_IMAGE.url, SITE_URL).href);
+  const document = new JSDOM(await response.text()).window.document;
+  expect(document.querySelector('head meta[name="twitter:image"]')?.getAttribute('content')).toBe(new URL(SOCIAL_IMAGE.url, SITE_URL).href);
   const image = await request.get(SOCIAL_IMAGE.url, { headers: { 'User-Agent': 'Twitterbot/1.0' } });
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toContain('image/jpeg');

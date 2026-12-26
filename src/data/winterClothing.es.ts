@@ -1,6 +1,6 @@
 /** AI-assisted first drafts. Keep eligibility, dates and contact information in sync with winterClothing.ts. */
 /** Review the translated records and update this digest whenever the source data changes. */
-export const CLOTHING_SPANISH_SOURCE_DIGEST = '0e89108d64d783d3f2cedb222582eee32b52edd77e3dc07fb3326256a3e9fffc';
+export const CLOTHING_SPANISH_SOURCE_DIGEST = '1510cf3f767e3e2eded8e7720d1fd3b2ad594bfd1e2588dc6a26b49dd87dd7c1';
 export interface ClothingSpanishDetails {
   summary: string;
   howToGet: string;
@@ -75,7 +75,7 @@ export const CLOTHING_SPANISH: Record<string, ClothingSpanishDetails> = {
   },
   'coats4vets': {
     summary: "Coats4Vets describe abrigos gratuitos para veteranos. Llame para confirmar la disponibilidad actual y las opciones en el área de Boston; el centro de la fundación en Sandwich está en Cape Cod.",
-    howToGet: "Llame al (617) 378-3974 y pregunte por la disponibilidad actual de abrigos y los eventos en el área de Boston antes de viajar. La página de Coats4Vets describe un programa de 2023; confirme las inscripciones y ubicaciones actuales. El centro Empowerment de la fundación en Sandwich está en 117 Route 6A.",
+    howToGet: "Llame al 2-1-1 para solicitar referencias de abrigos disponibles para veteranos cerca de Boston. La página de Coats4Vets describe un programa de 2023; consulte el sitio del proveedor para conocer las inscripciones y ubicaciones actuales antes de viajar. El centro Empowerment de la fundación en Sandwich está en 117 Route 6A.",
     eligibility: "Pregunte por los requisitos de los eventos actuales de abrigos. La fundación indica que para visitar sus centros Empowerment se requieren cita y prueba de servicio; las reglas de otros eventos pueden ser distintas.",
     neighborhood: "Los eventos varían; centro en Sandwich, Cape Cod",
   },

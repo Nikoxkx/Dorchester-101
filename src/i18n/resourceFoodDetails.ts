@@ -367,7 +367,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "es": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Páginas de contacto y preguntas frecuentes de dorchesterfoodcoop.com",
-      "hoursNote": "Horario habitual publicado: lunes a sábado de 8 a. m. a 8 p. m.; domingo de 9 a. m. a 8 p. m. El horario de días festivos varía; consulte el sitio web o llame antes de ir.",
+      "hoursNote": "El horario puede cambiar, también en días festivos; consulte el sitio web o llame antes de ir.",
       "eligibility": "Abierta al público; no se necesita membresía para comprar.",
       "transit": "Autobuses 15 y 17 de MBTA; aproximadamente 12 minutos a pie desde la línea Fairmount. Consulte las indicaciones actuales antes de viajar.",
       "services": [
@@ -380,7 +380,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "ht": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Paj kontak ak kesyon souvan poze sou dorchesterfoodcoop.com",
-      "hoursNote": "Orè regilye yo pibliye: lendi–samdi 8è maten–8è aswè; dimanch 9è maten–8è aswè. Orè jou ferye yo diferan; gade sit entènèt la oswa rele anvan ou ale.",
+      "hoursNote": "Orè yo ka chanje, tankou nan jou ferye; gade sit entènèt la oswa rele anvan ou ale.",
       "eligibility": "Ouvè pou piblik la; ou pa bezwen manm pou achte.",
       "transit": "Otobis MBTA 15 ak 17; anviwon 12 minit apye soti sou liy Fairmount. Tcheke direksyon aktyèl yo anvan ou vwayaje.",
       "services": [
@@ -393,7 +393,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "pt": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Páginas de contato e perguntas frequentes de dorchesterfoodcoop.com",
-      "hoursNote": "Horário regular publicado: segunda a sábado, 8h–20h; domingo, 9h–20h. O horário de feriados muda; consulte o site ou ligue antes de ir.",
+      "hoursNote": "Os horários podem mudar, inclusive em feriados; consulte o site ou ligue antes de ir.",
       "eligibility": "Aberta ao público; não é necessário ser associado para comprar.",
       "transit": "Ônibus MBTA 15 e 17; cerca de 12 minutos a pé da linha Fairmount. Confira as instruções atuais antes de viajar.",
       "services": [
@@ -406,7 +406,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "vi": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Trang liên hệ và câu hỏi thường gặp của dorchesterfoodcoop.com",
-      "hoursNote": "Giờ thường lệ được đăng: thứ Hai–thứ Bảy 8 giờ sáng–8 giờ tối; chủ nhật 9 giờ sáng–8 giờ tối. Giờ ngày lễ khác; hãy xem trang web hoặc gọi trước khi đến.",
+      "hoursNote": "Giờ mở cửa có thể thay đổi, kể cả ngày lễ; hãy xem trang web hoặc gọi trước khi đến.",
       "eligibility": "Mở cho công chúng; không cần là thành viên để mua hàng.",
       "transit": "Xe buýt MBTA 15 và 17; đi bộ khoảng 12 phút từ tuyến Fairmount. Kiểm tra chỉ đường hiện tại trước khi đi.",
       "services": [
@@ -419,7 +419,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "zh": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "dorchesterfoodcoop.com 联系及常见问题页面",
-      "hoursNote": "公布的常规时间：周一至周六上午 8 点至晚上 8 点；周日上午 9 点至晚上 8 点。节假日时间不同；前往前请查看网站或致电。",
+      "hoursNote": "营业时间可能变化，包括节假日；前往前请查看网站或致电。",
       "eligibility": "对公众开放；购物无需成为会员。",
       "transit": "MBTA 15 和 17 路公交车；从 Fairmount 线步行约 12 分钟。出行前请查看当前路线。",
       "services": [
@@ -432,7 +432,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "ar": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "صفحتا الاتصال والأسئلة الشائعة على dorchesterfoodcoop.com",
-      "hoursNote": "المواعيد المعتادة المنشورة: الاثنين–السبت 8 صباحاً–8 مساءً؛ الأحد 9 صباحاً–8 مساءً. تختلف مواعيد العطلات؛ راجع الموقع أو اتصل قبل الزيارة.",
+      "hoursNote": "قد تتغير ساعات العمل، بما فيها العطلات؛ راجع الموقع أو اتصل قبل الزيارة.",
       "eligibility": "مفتوح للجمهور؛ لا يلزم أن تكون عضواً للتسوق.",
       "transit": "حافلتا MBTA رقم 15 و17؛ نحو 12 دقيقة سيراً من خط Fairmount. تحقق من الاتجاهات الحالية قبل السفر.",
       "services": [
@@ -445,7 +445,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "so": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Bogagga xiriirka iyo su'aalaha soo noqnoqda ee dorchesterfoodcoop.com",
-      "hoursNote": "Saacadaha caadiga ah ee la daabacay: Isniin–Sabti 8 subaxnimo–8 fiidnimo; Axad 9 subaxnimo–8 fiidnimo. Saacadaha fasaxyadu way kala duwan yihiin; eeg website-ka ama wac ka hor booqashada.",
+      "hoursNote": "Saacadaha way isbeddeli karaan, oo ay ku jiraan fasaxyada; eeg website-ka ama wac ka hor booqashada.",
       "eligibility": "Dadweynaha ayuu u furan yahay; xubinnimo looma baahna si wax looga iibsado.",
       "transit": "Basaska MBTA 15 iyo 17; qiyaastii 12 daqiiqo lug laga soo socdo khadka Fairmount. Hubi jihooyinka hadda ka hor safarka.",
       "services": [
@@ -458,7 +458,7 @@ export const FOOD_RESOURCE_DETAILS: Record<string, Partial<Record<Exclude<Langua
     "kea": {
       "neighborhood": "Fields Corner / Bowdoin-Geneva",
       "source": "Pájinas di kontatu i perguntas frekuenti di dorchesterfoodcoop.com",
-      "hoursNote": "Oráriu regular publikadu: sigunda–sábadu 8 di manhan–8 di noti; domingu 9 di manhan–8 di noti. Oráriu di feriadu ta muda; odja site ô txoma antis di bai.",
+      "hoursNote": "Oráriu pode muda, inkluindu na feriadus; odja site ô txoma antis di bai.",
       "eligibility": "Abertu pa públiku; ka meste ser membru pa kumpra.",
       "transit": "Autokarus MBTA 15 i 17; cerca di 12 minutu a pé di linha Fairmount. Konfirma direksons atual antis di viaja.",
       "services": [

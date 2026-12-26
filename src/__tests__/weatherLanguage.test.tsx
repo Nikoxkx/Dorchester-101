@@ -33,6 +33,17 @@ describe('weather alert language', () => {
     expect(screen.getByText('Stay inside.').getAttribute('lang')).toBe('en');
   });
 
+  it('keeps the warning copy and details action in separate mobile grid rows', () => {
+    render(<WeatherAlertBanner />);
+    const banner = screen.getByRole('alert');
+    const details = screen.getByRole('link', { name: makeTranslator(dictionaries.es, 'es')('weather.alertDetails') });
+    expect(banner.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+    expect(details.className).toContain('col-start-2');
+    expect(details.getAttribute('href')).toBe('/weather#alerts');
+    expect(screen.getByText('Winter Storm Warning')).toBeTruthy();
+    expect(screen.getByText('Heavy snow expected')).toBeTruthy();
+  });
+
   it('labels official English alert copy on the site-wide banner', () => {
     render(<WeatherAlertBanner />);
     const t = makeTranslator(dictionaries.es, 'es');

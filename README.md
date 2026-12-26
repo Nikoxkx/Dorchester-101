@@ -515,7 +515,7 @@ Code is released under the **MIT licence** — see [LICENSE](LICENSE). Third-par
 | [Recharts](https://github.com/recharts/recharts) | MIT |
 | [Framer Motion](https://github.com/framer/motion) | MIT |
 | [Lucide icons](https://lucide.dev) | ISC |
-| [Zod](https://zod.dev), [SWR](https://swr.vercel.app), [Zustand](https://github.com/pmndrs/zustand), [date-fns](https://date-fns.org), [Cheerio](https://cheerio.js.org), [rss-parser](https://github.com/rbren/rss-parser) | MIT |
+| [Zod](https://zod.dev), [SWR](https://swr.vercel.app), [Zustand](https://github.com/pmndrs/zustand), [date-fns](https://date-fns.org), [rss-parser](https://github.com/rbren/rss-parser) | MIT |
 | Fonts (Public Sans, Fraunces, Atkinson Hyperlegible, IBM Plex Mono, Noto Sans Arabic) | SIL Open Font License 1.1 (fontsource packages) |
 | **OpenStreetMap** | Tiles © OpenStreetMap contributors, ODbL; attribution is shown on every map |
 | **Esri World Imagery / World Street Map** | Esri terms of use; attribution is shown on every map |

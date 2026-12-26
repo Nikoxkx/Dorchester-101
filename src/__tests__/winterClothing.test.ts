@@ -26,12 +26,10 @@ describe('winter clothing dataset', () => {
       expect(place.offers.length).toBeGreaterThan(0);
       expect(place.verification.source).toBeTruthy();
       expect(Number.isNaN(new Date(place.verification.checkedOn).getTime())).toBe(false);
-      // Something a person can actually do: a place to go, a number to
-      // call, or a through-partners program whose steps are the action
-      // (a seasonal drive like Coats for Kids has no desk or phone line of
-      // its own — inventing one would be worse than none).
+      // A website and actionable instructions can be the only safe contact
+      // when a provider has not confirmed a current address or phone number.
       expect(
-        Boolean(place.address || place.phone || place.kind === 'locator' || place.kind === 'seasonal' || place.kind === 'referral'),
+        Boolean(place.address || place.phone || (place.website && place.howToGet)),
         place.id
       ).toBe(true);
     }

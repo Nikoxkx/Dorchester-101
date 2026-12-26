@@ -33,7 +33,7 @@ const hotline = byId(IDS[0]);
 const foodBank = byId(IDS[1]);
 const codman = byId(IDS[2]);
 const fair = byId(IDS[3]);
-const detailsSourceDigest = '7b504cb42b025709d1c84ce5659ae8db121805c9eb807e5b11b026176e410c51';
+const detailsSourceDigest = 'efbaedab9f92cc8abffed19eb3351c186efda957ae2bb6b4b36b0a432bbc6a89';
 
 beforeEach(() => useAppStore.getState().resetAll());
 
@@ -92,7 +92,11 @@ describe('food resource translation and safety', () => {
     expect(fair.accessibility).toBeUndefined();
     const coop = byId('dorchester-food-coop');
     expect(coop.hours).toBeUndefined(); // weekly open badges would ignore holiday closures
-    expect(coop.hoursNote).toContain('Holiday hours differ');
+    expect(coop.hoursNote).toContain('including on holidays');
+    for (const { code } of LANGUAGES) {
+      const note = resourceDetails(coop, code).hoursNote.value!;
+      expect(note, code).not.toMatch(/9\s*(?:AM|a\.?\s*m\.?|h|点|giờ|è|di manhan)/i);
+    }
     expect(coop.eligibility).toContain('not required');
     expect(coop.transit).toContain('15 and 17');
   });
