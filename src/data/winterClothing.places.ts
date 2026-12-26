@@ -2,7 +2,7 @@ import type { Language } from '@/stores/appStore';
 
 /** AI-assisted first drafts of actionable place details, not professional translations.
  * Source changes must trigger language, eligibility and safety review. */
-export const CLOTHING_PLACE_SOURCE_DIGEST = '1f20b54f830c936b623ce82e97fba5edbc7571f90e7e15d3f3308ed4a6b84eb6';
+export const CLOTHING_PLACE_SOURCE_DIGEST = 'fa59cd40c9b3d29b003c51387e5c266acb3dd3c259d3a797ff3c578f8e9d76cf';
 export const CLOTHING_PLACE_IDS = ["abcd-dorchester-nsc", "cradles-to-crayons", "antons-coats-for-kids", "st-francis-house", "womens-lunch-place", "rosies-place", "yawkey-basic-needs", "kroc-center", "coats4vets"] as const;
 
 export interface ClothingPlaceDraft {
@@ -69,7 +69,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "Liy Fairmount pou Uphams Corner; otobis 15, 17 ak 41 kanpe toupre."
     },
     "coats4vets": {
-      "howToGet": "Rele (617) 378-3974 pou mande si gen manto kounye a ak evènman nan zòn Boston anvan ou vwayaje. Paj Coats4Vets la dekri yon pwogram 2023; konfime enskripsyon ak kote aktyèl yo. Sant Empowerment fondasyon an nan Sandwich se nan 117 Route 6A.",
+      "howToGet": "Rele 2-1-1 pou jwenn referans pou manto ki disponib pou veteran toupre Boston. Paj Coats4Vets la dekri yon pwogram 2023; tcheke sit founisè a pou enskripsyon ak kote aktyèl yo anvan ou vwayaje. Sant Empowerment fondasyon an nan Sandwich se nan 117 Route 6A.",
       "eligibility": "Mande sou kondisyon evènman manto aktyèl yo. Fondasyon an di vizit nan sant Empowerment mande randevou ak prèv sèvis militè; règ lòt evènman ka diferan.",
       "neighborhood": "Evènman yo varye; sant Sandwich sou Cape Cod"
     }
@@ -128,7 +128,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "Linha Fairmount até Uphams Corner; ônibus 15, 17 e 41 param perto."
     },
     "coats4vets": {
-      "howToGet": "Ligue para (617) 378-3974 e pergunte sobre casacos disponíveis agora e eventos na região de Boston antes de viajar. A página do Coats4Vets descreve um programa de 2023; confirme inscrições e locais atuais. O centro Empowerment da fundação em Sandwich fica em 117 Route 6A.",
+      "howToGet": "Ligue para 2-1-1 e peça indicações de casacos disponíveis para veteranos perto de Boston. A página do Coats4Vets descreve um programa de 2023; consulte o site da organização para inscrições e locais atuais antes de viajar. O centro Empowerment da fundação em Sandwich fica em 117 Route 6A.",
       "eligibility": "Pergunte sobre os requisitos dos eventos atuais de casacos. A fundação informa que visitas aos centros Empowerment exigem agendamento e prova de serviço militar; as regras de outros eventos podem ser diferentes.",
       "neighborhood": "Eventos variam; centro em Sandwich, Cape Cod"
     }
@@ -187,7 +187,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "Tuyến Fairmount đến Uphams Corner; xe buýt 15, 17 và 41 dừng gần đó."
     },
     "coats4vets": {
-      "howToGet": "Gọi (617) 378-3974 để hỏi áo khoác hiện còn hay không và các sự kiện gần Boston trước khi đi. Trang Coats4Vets mô tả chương trình năm 2023; hãy xác nhận đăng ký và địa điểm hiện tại. Trung tâm Empowerment của quỹ ở Sandwich tại 117 Route 6A.",
+      "howToGet": "Gọi 2-1-1 để được giới thiệu nơi có áo khoác cho cựu chiến binh gần Boston. Trang Coats4Vets mô tả chương trình năm 2023; hãy kiểm tra trang của tổ chức để biết đăng ký và địa điểm hiện tại trước khi đi. Trung tâm Empowerment của quỹ ở Sandwich tại 117 Route 6A.",
       "eligibility": "Hỏi về điều kiện của các sự kiện áo khoác hiện tại. Quỹ cho biết đến trung tâm Empowerment cần có lịch hẹn và bằng chứng phục vụ quân đội; quy định cho sự kiện khác có thể khác.",
       "neighborhood": "Sự kiện thay đổi; trung tâm Sandwich ở Cape Cod"
     }
@@ -246,7 +246,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "乘 Fairmount 线至 Uphams Corner；15、17 和 41 路公交车在附近停靠。"
     },
     "coats4vets": {
-      "howToGet": "出发前致电 (617) 378-3974，询问目前的外套供应和波士顿地区活动。Coats4Vets 页面描述的是 2023 年项目；请确认当前登记和地点。基金会的 Sandwich Empowerment Center 位于 117 Route 6A。",
+      "howToGet": "致电 2-1-1，询问波士顿附近为退伍军人提供外套的资源。Coats4Vets 页面描述的是 2023 年项目；出发前请查看机构网站，确认当前登记和地点。基金会的 Sandwich Empowerment Center 位于 117 Route 6A。",
       "eligibility": "请询问当前外套活动的资格。基金会表示到访 Empowerment Center 需要预约和服役证明；其他活动的规定可能不同。",
       "neighborhood": "活动地点不固定；Sandwich 中心位于 Cape Cod"
     }
@@ -305,7 +305,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "خط Fairmount إلى Uphams Corner؛ تتوقف الحافلات 15 و17 و41 بالقرب منه."
     },
     "coats4vets": {
-      "howToGet": "اتصل على (617) 378-3974 للسؤال عن توفر المعاطف حالياً وفعاليات منطقة بوسطن قبل السفر. تصف صفحة Coats4Vets برنامجاً لعام 2023؛ أكد التسجيل والمواقع الحالية. يقع مركز Empowerment التابع للمؤسسة في Sandwich على 117 Route 6A.",
+      "howToGet": "اتصل على 2-1-1 لطلب الإحالة إلى معاطف متاحة للمحاربين القدامى قرب بوسطن. تصف صفحة Coats4Vets برنامجاً لعام 2023؛ راجع موقع الجهة لمعرفة التسجيل والمواقع الحالية قبل السفر. يقع مركز Empowerment التابع للمؤسسة في Sandwich على 117 Route 6A.",
       "eligibility": "اسأل عن شروط فعاليات المعاطف الحالية. تقول المؤسسة إن زيارة مراكز Empowerment تتطلب موعداً وإثبات الخدمة العسكرية؛ قد تختلف شروط الفعاليات الأخرى.",
       "neighborhood": "تختلف الفعاليات؛ مركز Sandwich في Cape Cod"
     }
@@ -364,7 +364,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "Khadka Fairmount u raac Uphams Corner; basaska 15, 17 iyo 41 ayaa ag dhow istaaga."
     },
     "coats4vets": {
-      "howToGet": "Wac (617) 378-3974 oo weydii jaakadaha hadda jira iyo dhacdooyinka agagaarka Boston ka hor safarka. Bogga Coats4Vets wuxuu sharxayaa barnaamij 2023; xaqiiji isdiiwaangelinta iyo goobaha hadda. Xarunta Empowerment ee hay'adda ee Sandwich waxay ku taal 117 Route 6A.",
+      "howToGet": "Wac 2-1-1 si lagugu hago jaakadaha loo heli karo halyeeyada agagaarka Boston. Bogga Coats4Vets wuxuu sharxayaa barnaamij 2023; ka hubi bogga hay’adda isdiiwaangelinta iyo goobaha hadda ka hor safarka. Xarunta Empowerment ee hay'adda ee Sandwich waxay ku taal 117 Route 6A.",
       "eligibility": "Weydii shuruudaha dhacdooyinka jaakadaha ee hadda. Hay'addu waxay sheegtaa in booqashada xarumaha Empowerment ay u baahan tahay ballan iyo caddaynta adeegga milatari; dhacdooyinka kale shuruudahoodu way kala duwanaan karaan.",
       "neighborhood": "Dhacdooyinku way kala duwan yihiin; xarunta Sandwich waxay ku taal Cape Cod"
     }
@@ -423,7 +423,7 @@ export const CLOTHING_PLACE_DETAILS: Record<Exclude<Language, 'en' | 'es'>, Reco
       "transit": "Linha Fairmount pa Uphams Corner; autokarus 15, 17 i 41 ta para perto."
     },
     "coats4vets": {
-      "howToGet": "Txoma (617) 378-3974 pa pergunta sobri kazakus disponíbel agora i eventus na área di Boston antis di viaja. Pájina di Coats4Vets ta diskreve un programa di 2023; konfirma inskrison i lokais atuais. Sentru Empowerment di fundason na Sandwich fika na 117 Route 6A.",
+      "howToGet": "Txoma 2-1-1 pa pidi indikason di kazakus disponíbel pa veteranu perto di Boston. Pájina di Coats4Vets ta diskreve un programa di 2023; konsulta site di organizason pa inskrison i lokais atuais antis di viaja. Sentru Empowerment di fundason na Sandwich fika na 117 Route 6A.",
       "eligibility": "Pergunta sobri kondisons di eventus atuais di kazakus. Fundason ta fla ki vizita na sentrus Empowerment meste marka i prova di servisu militar; reglas di otus eventus podi ser diferenti.",
       "neighborhood": "Eventus ta varia; sentru na Sandwich na Cape Cod"
     }

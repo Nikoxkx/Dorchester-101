@@ -132,7 +132,8 @@ describe('winter clothing translations', () => {
       for (const token of ['02121', '02125', '02127']) expect(drafts['kroc-center'].eligibility).toContain(token);
       for (const phone of ['6173186940', '6175425420']) expect(digits(drafts['kroc-center'].howToGet)).toContain(phone);
       for (const token of ['2023', '117', '6A']) expect(drafts['coats4vets'].howToGet).toContain(token);
-      expect(digits(drafts['coats4vets'].howToGet)).toContain('6173783974');
+      expect(drafts['coats4vets'].howToGet).toContain('2-1-1');
+      expect(digits(drafts['coats4vets'].howToGet)).not.toContain('6173783974');
       expect(digits(drafts['rosies-place'].howToGet)).toContain('6173180237');
       expect(drafts['rosies-place'].howToGet).toContain('2026');
       expect(drafts['yawkey-basic-needs'].transit).toContain('16');
@@ -158,6 +159,9 @@ describe('winter clothing translations', () => {
     const veteran = WINTER_CLOTHING.find((item) => item.id === 'coats4vets')!;
     expect(veteran.verification.status).toBe('needs-review');
     expect(veteran.howToGet).toContain('2023');
+    expect(veteran.howToGet).toContain('2-1-1');
+    expect(veteran.phone).toBeUndefined();
+    expect(CLOTHING_SPANISH['coats4vets'].howToGet).toContain('2-1-1');
     expect(veteran.requiresId).toBeUndefined();
     const finder = WINTER_CLOTHING.find((item) => item.id === 'findhelp-clothing')!;
     rerender(<ClothingCard place={{ ...finder, sourceCheck: { reachable: true, status: 200, checkedAt: '2026-10-31T12:00:00Z' } }} />);

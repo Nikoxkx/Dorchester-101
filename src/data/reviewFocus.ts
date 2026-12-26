@@ -19,7 +19,7 @@ export const REVIEW_FOCUS: Readonly<Record<string, string>> = {
   'vietaid': 'The current site confirms the address and main phone; confirm senior-day schedule, program availability, eligibility, costs, office hours and physical access.',
   'st-mark-esol': 'Official pages confirm free adult English classes and Fall 2026 citizenship registration; confirm each class schedule, prerequisites, site, fees/materials and accessibility.',
   'city-life-vida-urbana': 'The official homepage lists Jamaica Plain Tuesday and East Boston Wednesday meetings, but some schedule pages are old; confirm the next meeting, interpretation, venue and access.',
-  'dorchester-food-coop': 'Current pages confirm the address, phone, regular hours, public access and SNAP/EBT; holiday hours differ. Confirm step-free entry; WIC is not listed on current official pages.',
+  'dorchester-food-coop': 'The contact page and earlier recorded Sunday hours differ; verify the current schedule and holiday exceptions before publishing hours. Confirm step-free entry; WIC is not listed on the previously reviewed official pages.',
   'cpcs-boston': 'The official directory confirms 75 Federal Street, 6th Floor and 617-482-6212; it does not publish public intake hours. Confirm appointment/use and accessibility.',
   'work-inc-dorchester': 'Current location/contact pages confirm the address and phone; most Family Support services require DDS eligibility. Confirm office hours, employment-program eligibility and accessibility.',
   'codman-square-community-market': 'The Community Market page lists Tue 8–1, Wed 2–7 and Thu 8–1; a separate food-resources page lists a Tue 8–11 pantry at the same address. Confirm whether these are separate services, visit rules and access.',
@@ -35,5 +35,5 @@ export const REVIEW_FOCUS: Readonly<Record<string, string>> = {
   'rosies-place': 'Confirm current advocacy hours and whether staff can make clothing referrals; on-site clothing is unconfirmed.',
   'yawkey-basic-needs': 'Confirm whether the Basic Needs team offers clothing or referrals and its current hours; do not represent this as a verified coat pickup.',
   'kroc-center': 'Confirm assistance boundaries, appointment and seasonal registration rules, and whether clothing is available.',
-  'coats4vets': 'Confirm the next coat event, eligibility and pickup details; empowerment-center appointment rules may differ from events.',
+  'coats4vets': 'Provider pages list conflicting phone numbers; confirm the correct program contact, next coat event, eligibility and pickup details. Empowerment-center appointment rules may differ from events.',
 };

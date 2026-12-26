@@ -3,7 +3,7 @@ import type { Language } from '@/stores/appStore';
 /** AI-assisted first drafts, not professional translations. The source hash is
  * intentionally shared with the full Spanish overlay: changes to source data
  * require translated copy to be reviewed and synchronized; this hash is not expert approval. */
-export const CLOTHING_SUMMARY_SOURCE_DIGEST = '0e89108d64d783d3f2cedb222582eee32b52edd77e3dc07fb3326256a3e9fffc';
+export const CLOTHING_SUMMARY_SOURCE_DIGEST = '1510cf3f767e3e2eded8e7720d1fd3b2ad594bfd1e2588dc6a26b49dd87dd7c1';
 
 export const CLOTHING_SUMMARIES: Record<Exclude<Language, 'en' | 'es'>, Record<string, string>> = {
   ht: {

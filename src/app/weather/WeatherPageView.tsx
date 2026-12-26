@@ -197,7 +197,7 @@ function AlertCard({ alert, dayTime }: { alert: WeatherAlert; dayTime: (iso: str
   const ends = alert.ends ?? alert.expires;
   return (
     <li
-      className={`rounded-[var(--radius-md)] border p-4 ${
+      className={`min-w-0 rounded-[var(--radius-md)] border p-4 [overflow-wrap:anywhere] ${
         urgent
           ? 'border-[var(--color-accent-secondary)]/50 bg-[var(--color-accent-secondary)]/8'
           : 'border-amber-500/40 bg-amber-500/8'

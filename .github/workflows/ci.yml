@@ -7,6 +7,20 @@ on:
     branches: [main]
 
 jobs:
+  desktop-archive-compatibility:
+    name: Desktop archive compatibility (Windows)
+    runs-on: windows-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run test:run -- src/__tests__/desktopTarCompatibility.test.ts
+
   lint-and-typecheck:
     name: Lint & Type Check
     runs-on: ubuntu-latest

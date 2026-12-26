@@ -657,7 +657,7 @@ export const RESOURCES: ResourceRecord[] = [
     lng: -71.06153,
     phone: '(617) 297-5943',
     website: 'https://www.dorchesterfoodcoop.com',
-    hoursNote: "Regular hours posted: Monday–Saturday 8 AM–8 PM; Sunday 9 AM–8 PM. Holiday hours differ; check the website or call before visiting.",
+    hoursNote: "Hours may change, including on holidays; check the website or call before visiting.",
     languages: ['English', 'Spanish'],
     acceptsEbt: true,
     eligibility: 'Open to the public; membership is not required to shop.',

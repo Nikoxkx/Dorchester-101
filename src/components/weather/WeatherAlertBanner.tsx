@@ -31,15 +31,15 @@ export function WeatherAlertBanner() {
         role={urgent ? 'alert' : 'status'}
         className={
           urgent
-            ? 'flex flex-wrap items-start gap-3 rounded-[var(--radius-md)] bg-[var(--color-accent-secondary)] px-4 py-3 text-white shadow-[var(--shadow)]'
-            : 'flex flex-wrap items-start gap-3 rounded-[var(--radius-md)] border border-amber-500/50 bg-amber-500/15 px-4 py-3 text-[var(--color-text-primary)]'
+            ? 'grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-[var(--radius-md)] md:grid-cols-[auto_minmax(0,1fr)_auto] bg-[var(--color-accent-secondary)] px-4 py-3 text-white shadow-[var(--shadow)]'
+            : 'grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-[var(--radius-md)] md:grid-cols-[auto_minmax(0,1fr)_auto] border border-amber-500/50 bg-amber-500/15 px-4 py-3 text-[var(--color-text-primary)]'
         }
       >
         <TriangleAlert className={`mt-0.5 h-5 w-5 shrink-0 ${urgent ? 'text-white' : 'text-amber-600 dark:text-amber-400'}`} aria-hidden="true" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="font-heading text-sm font-extrabold leading-snug">
             <span lang="en" dir="auto">{top.event}</span>
-            {(top.ends ?? top.expires) ? ` · ${t('weather.alertEnds', { time: format.time((top.ends ?? top.expires) as string) })}` : ''}
+            {(top.ends ?? top.expires) && <span className="mt-0.5 block text-xs font-semibold">{t('weather.alertEnds', { time: format.time((top.ends ?? top.expires) as string) })}</span>}
           </p>
           {top.headline && <p lang="en" dir="auto" className={`text-sm leading-snug ${urgent ? 'text-white/90' : 'text-[var(--color-text-secondary)]'}`}>{top.headline}</p>}
           {lang !== 'en' && <p className={`text-xs ${urgent ? 'text-white/80' : 'text-[var(--color-text-muted)]'}`}>{t('weather.alertEnglish')}</p>}
@@ -51,11 +51,11 @@ export function WeatherAlertBanner() {
           href="/weather#alerts"
           className={
             urgent
-              ? 'inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3.5 py-1.5 font-heading text-sm font-bold text-[var(--color-accent-secondary)] transition-transform active:scale-[0.97]'
-              : 'inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-accent-primary)] px-3.5 py-1.5 font-heading text-sm font-bold text-white transition-transform active:scale-[0.97]'
+              ? 'col-start-2 inline-flex w-fit max-w-full items-center gap-1 rounded-full text-start md:col-start-auto md:max-w-[16rem] bg-white px-3.5 py-1.5 font-heading text-sm font-bold text-[var(--color-accent-secondary)] transition-transform active:scale-[0.97]'
+              : 'col-start-2 inline-flex w-fit max-w-full items-center gap-1 rounded-full text-start md:col-start-auto md:max-w-[16rem] bg-[var(--color-accent-primary)] px-3.5 py-1.5 font-heading text-sm font-bold text-white transition-transform active:scale-[0.97]'
           }
         >
-          {t('weather.alertDetails')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{t('weather.alertDetails')}</span> <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </Link>
       </div>
     </div>
